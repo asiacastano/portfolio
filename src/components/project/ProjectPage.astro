@@ -22,6 +22,8 @@ const title = `${d.title} · ${d.category} | Asia Castano`;
 const description = d.seoDescription ?? d.summary;
 const og = await getImage({ src: d.cover, width: 1200, format: "jpg", quality: 85 });
 const ogImage = new URL(og.src, Astro.site).href;
+const ogW = Number(og.attributes.width);
+const ogH = Number(og.attributes.height);
 let featureCount = 0;
 
 // **text** in content strings is shown in bold
@@ -30,7 +32,7 @@ const FULL = "100vw";
 const HALF = "(min-width: 900px) 50vw, 100vw";
 ---
 
-<Layout title={title} description={description} ogImage={ogImage} ogImageAlt={d.coverAlt} ogType="article" accent={{ bg: d.accent, ink: d.accentInk, soft: d.accentSoft, highlight: d.highlight }}>
+<Layout title={title} description={description} ogImage={ogImage} ogImageWidth={ogW} ogImageHeight={ogH} ogImageAlt={d.coverAlt} ogType="article" accent={{ bg: d.accent, ink: d.accentInk, soft: d.accentSoft, highlight: d.highlight }}>
   <article class="project">
     <!-- ============ Opening: full-screen colour block ============ -->
     <section class="band tone-accent opening" aria-labelledby="project-title">

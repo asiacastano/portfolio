@@ -24,7 +24,7 @@ const person = {
   jobTitle: "Marketing & Communications Specialist",
   url: "https://asiacastano.com/",
   email: "mailto:asia.castano@hotmail.com",
-  image: "https://asiacastano.com/og-image.png",
+  image: "https://asiacastano.com/og-asia-castano.jpg",
   address: { "@type": "PostalAddress", addressCountry: "CH" },
   sameAs: ["https://www.linkedin.com/in/asiacastano/"],
   alumniOf: [{ "@type": "CollegeOrUniversity", name: "University of Milano-Bicocca" }],
@@ -241,9 +241,6 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
       padding: 0;
     }
     :global(.js) .wheel {
-      --R: max(150vw, 520px);
-      --card: min(49vw, 240px);
-      --arc: 56%; /* height of the arc top above the bottom of the screen */
       display: block;
       position: relative;
       flex: 1;
@@ -252,11 +249,21 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
       touch-action: pan-y;
       user-select: none;
       -webkit-user-select: none;
+      container-type: size;
+    }
+    .wheel-ring,
+    .wheel-caption {
+      /* the front card: as large as the screen allows */
+      --card: min(68vw, 340px, (100cqh - 130px) * 4 / 3);
+      --R: calc(var(--card) * 2.7);
+      /* caption + card as one block, sitting a little above the middle */
+      --block: calc(var(--card) * 0.75 + 92px);
+      --top: calc((100cqh - var(--block)) * 0.2);
     }
     .wheel-caption {
       position: absolute;
       left: calc(50% - var(--card) / 2);
-      bottom: calc(var(--arc) + 14px);
+      top: var(--top);
       margin: 0;
       display: grid;
       gap: 6px;
@@ -278,7 +285,8 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
     .wheel-ring {
       position: absolute;
       left: 50%;
-      top: calc(100% - var(--arc) + var(--R));
+      /* the top of the arc sits under the caption */
+      top: calc(var(--top) + 92px + var(--R));
       width: 0;
       height: 0;
       transform: rotate(var(--rot, 0deg));
@@ -471,19 +479,21 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
 
     if (wheelEl && ring && items.length) {
       const step = 360 / items.length;
-      const BASE = reducedW ? 0 : -6; // degrees per second
+      const PAUSE = 2800; // ms each card stays at the front
       let rot = 0;
-      let vel = BASE;
+      let target = 0;
+      let vel = 0;
       let dragging = false;
       let moved = 0;
       let lastX = 0;
       let lastT = 0;
+      let dragVel = 0;
       let front = -1;
       let raf = 0;
       let prev = performance.now();
-
-      // same radius as the CSS: max(150vw, 520px); a swipe follows the finger along the arc
-      const degPerPx = () => 180 / (Math.PI * Math.max(window.innerWidth * 1.5, 520));
+      let nextStep = performance.now() + PAUSE;
+      // same radius as the CSS (2.7 × card width); a swipe follows the finger along the arc
+      const degPerPx = () => 180 / (Math.PI * Math.max(items[0].offsetWidth * 2.7, 300));
 
       const caption = wheelEl.querySelector<HTMLElement>(".wheel-caption")!;
       const capTitle = caption.querySelector<HTMLElement>(".wheel-title")!;
@@ -516,8 +526,16 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
         const dt = Math.min(0.05, (now - prev) / 1000);
         prev = now;
         if (!dragging) {
+          // turn by one card every few seconds
+          if (!reducedW && now > nextStep) {
+            target -= step;
+            nextStep = now + PAUSE;
+          }
+          // spring towards the target: quick, no wobble
+          const k = 60;
+          const c = 2 * Math.sqrt(k);
+          vel += ((target - rot) * k - vel * c) * dt;
           rot += vel * dt;
-          vel += (BASE - vel) * Math.min(1, dt * 1.6); // ease back to normal speed
         }
         paint();
         raf = requestAnimationFrame(tick);
@@ -536,6 +554,7 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
       wheelEl.addEventListener("pointerdown", (e) => {
         dragging = true;
         moved = 0;
+        dragVel = 0;
         lastX = e.clientX;
         lastT = performance.now();
       });
@@ -547,14 +566,18 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
         rot += d;
         moved += Math.abs(dx);
         const dt = Math.max(1, now - lastT) / 1000;
-        vel = Math.max(-240, Math.min(240, d / dt));
+        dragVel = Math.max(-400, Math.min(400, d / dt));
         lastX = e.clientX;
         lastT = now;
       });
       const release = () => {
         if (!dragging) return;
         dragging = false;
-        if (performance.now() - lastT > 80) vel = BASE; // finger held still
+        if (performance.now() - lastT > 80) dragVel = 0; // finger held still
+        // a faster swipe spins further, then it settles on the nearest card
+        target = Math.round((rot + dragVel * 0.45) / step) * step;
+        vel = dragVel;
+        nextStep = performance.now() + PAUSE + 800;
       };
       window.addEventListener("pointerup", release);
       window.addEventListener("pointercancel", release);
