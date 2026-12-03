@@ -1,0 +1,1146 @@
+---
+import { getCollection, type CollectionEntry } from "astro:content";
+import { Image, getImage } from "astro:assets";
+import Layout from "../../layouts/Layout.astro";
+import Media from "./Media.astro";
+import Diagram from "./Diagram.astro";
+
+interface Props {
+  entry: CollectionEntry<"projects">;
+}
+const { entry } = Astro.props;
+const d = entry.data;
+
+const all = (await getCollection("projects", ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
+const idx = all.findIndex((p) => p.id === entry.id);
+const next = all[(idx + 1) % all.length];
+const pad = (n: number) => String(n).padStart(2, "0");
+
+const title = `${d.title} · ${d.category} | Asia Castano`;
+const description = d.seoDescription ?? d.summary;
+const og = await getImage({ src: d.cover, width: 1200, format: "jpg", quality: 85 });
+const ogImage = new URL(og.src, Astro.site).href;
+let featureCount = 0;
+
+// **text** in content strings is shown in bold
+const bold = (t: string) => t.split("**").map((part, k) => (k % 2 ? { b: part } : { t: part }));
+const FULL = "100vw";
+const HALF = "(min-width: 900px) 50vw, 100vw";
+---
+
+<Layout title={title} description={description} ogImage={ogImage} ogImageAlt={d.coverAlt} ogType="article" accent={{ bg: d.accent, ink: d.accentInk, soft: d.accentSoft, highlight: d.highlight }}>
+  <article class="project">
+    <!-- ============ Opening: full-screen colour block ============ -->
+    <section class="band tone-accent opening" aria-labelledby="project-title">
+      <div class="wrap opening-inner">
+        <nav class="crumbs t-small" aria-label="Project navigation">
+          <a href="/" class="u-link back">← Work</a>
+        </nav>
+
+        <header class="head">
+          <p class="eyebrow">{d.title} · {d.category}</p>
+          <h1 id="project-title" class="headline">{d.headline ?? d.title}</h1>
+          <p class="summary">{d.summary}</p>
+        </header>
+
+        {
+          (d.meta.length > 0 || d.inShort.length > 0) && (
+            <section class="overview" aria-labelledby="in-short">
+              <h2 id="in-short" class="t-label overview-label">In short</h2>
+              <div class="overview-grid">
+                {d.meta.length > 0 && (
+                  <dl class="facts">
+                    {d.meta.map((m) => (
+                      <div class="fact">
+                        <dt>{m.label}</dt>
+                        <dd>{m.value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+                {d.inShort.length > 0 && (
+                  <dl class="facts">
+                    {d.inShort.map((s) => (
+                      <div class="fact">
+                        <dt>{s.label}</dt>
+                        <dd>{s.text}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                )}
+              </div>
+            </section>
+          )
+        }
+      </div>
+    </section>
+
+    <!-- ============ Hero: edge to edge ============ -->
+    {
+      d.hero && (
+        <figure class="bleed hero">
+          <Media {...d.hero} eager quality={92} sizes={FULL} ratio="16 / 9" />
+        </figure>
+      )
+    }
+
+    <!-- ============ Content blocks ============ -->
+    {
+      d.blocks.map((b) => {
+        if (b.type === "text") {
+          return (
+            <section class:list={["band", `tone-${b.tone}`]}>
+              <div class="wrap row" data-reveal>
+                <h2 class="t-label row-label">
+                  {b.number && <span class="row-num">{b.number}</span>}
+                  {b.label}
+                </h2>
+                <div class="row-body prose">
+                  {b.lead && <p class="lead">{b.lead}</p>}
+                  {b.tagline && <p class="tagline">{b.tagline}</p>}
+                  {b.body.map((p) => (
+                    <p>{bold(p).map((x) => ("b" in x ? <strong>{x.b}</strong> : x.t))}</p>
+                  ))}
+                  {b.points.length > 0 && (
+                    <ul class="points">
+                      {b.points.map((pt) => (
+                        <li>
+                          <strong>{pt.title}</strong> {bold(pt.text).map((x) => ("b" in x ? <strong>{x.b}</strong> : x.t))}
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {b.subsections.map((sub) => (
+                    <div class:list={["sub", { "is-stage": sub.number }]}>
+                      {sub.title && (
+                        <h3 class="sub-title">
+                          {sub.number && <span class="sub-num">{sub.number}</span>}
+                          {sub.title}
+                        </h3>
+                      )}
+                      {sub.lead && <p class="sub-lead">{sub.lead}</p>}
+                      {sub.body.map((p) => (
+                        <p>{bold(p).map((x) => ("b" in x ? <strong>{x.b}</strong> : x.t))}</p>
+                      ))}
+                      {sub.items.length > 0 && (
+                        <dl class="items">
+                          {sub.items.map((it) => (
+                            <div class="item">
+                              <dt>{it.title}</dt>
+                              <dd>{bold(it.text).map((x) => ("b" in x ? <strong>{x.b}</strong> : x.t))}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      )}
+                      {sub.points.length > 0 && (
+                        <ul class="points">
+                          {sub.points.map((pt) => (
+                            <li>
+                              <strong>{pt.title}</strong> {bold(pt.text).map((x) => ("b" in x ? <strong>{x.b}</strong> : x.t))}
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  ))}
+                  {b.decision && (
+                    <div class="decision">
+                      <span class="decision-k">The decision</span>
+                      <p class="decision-t">{b.decision}</p>
+                    </div>
+                  )}
+                  {b.note && <p class="note">{b.note}</p>}
+                </div>
+              </div>
+            </section>
+          );
+        }
+
+        if (b.type === "part") {
+          return (
+            <section class:list={["band", "part", `tone-${b.tone}`]}>
+              <div class="wrap row" data-reveal>
+                <p class="t-label row-label">{b.kicker}</p>
+                <div class="row-body">
+                  <h2 class="part-title">{b.title}</h2>
+                  {b.body.map((p) => (
+                    <p class="part-body">{bold(p).map((x) => ("b" in x ? <strong>{x.b}</strong> : x.t))}</p>
+                  ))}
+                  {b.note && <p class="part-note">{b.note}</p>}
+                </div>
+              </div>
+            </section>
+          );
+        }
+
+        if (b.type === "diagram") {
+          return (
+            <section class:list={["band", "diagram-band", `tone-${b.tone}`]}>
+              <div class="wrap" data-reveal>
+                <Diagram kind={b.kind} title={b.title} note={b.note} data={b.data} />
+              </div>
+            </section>
+          );
+        }
+
+        if (b.type === "media") {
+          // "gallery": two columns. Left: two large images stacked.
+          // Right: a tall image on top, and a smaller one filling the rest
+          if (b.layout === "gallery") {
+            const cols = [b.items.slice(0, 2), b.items.slice(2, 4)];
+            return (
+              <section class:list={["band", `tone-${b.tone}`]}>
+                <figure class="wrap gallery" data-reveal>
+                  {cols.map((col, c) => (
+                    <div class={`g-col g-col-${c + 1}`}>
+                      {col.map((m) => (
+                        <div class:list={["g-item", { "is-fill": m.fill }]}>
+                          <Media {...m} sizes={c === 0 ? "(min-width: 900px) 60vw, 100vw" : "(min-width: 900px) 40vw, 50vw"} />
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </figure>
+              </section>
+            );
+          }
+          // "trio": three images, one large and two offset around it
+          if (b.layout === "trio") {
+            return (
+              <section class:list={["band", `tone-${b.tone}`]}>
+                <figure class="wrap trio" data-reveal>
+                  {b.items.map((m, i) => (
+                    <div class={`t-item t-${i + 1}`}>
+                      <Media {...m} sizes="(min-width: 900px) 66vw, 100vw" />
+                    </div>
+                  ))}
+                </figure>
+              </section>
+            );
+          }
+          // "stagger": two images one above the other, offset and overlapping
+          if (b.layout === "stagger") {
+            return (
+              <section class:list={["band", `tone-${b.tone}`]}>
+                <figure class="wrap stagger" data-reveal>
+                  {b.items.map((m, i) => (
+                    <div class={`st-item st-${i + 1}`}>
+                      <Media {...m} sizes="(min-width: 900px) 75vw, 100vw" />
+                    </div>
+                  ))}
+                </figure>
+              </section>
+            );
+          }
+          // "split": two images side by side, each half of the screen
+          if (b.layout === "split") {
+            return (
+              <section class:list={["band", `tone-${b.tone}`]}>
+                <figure class="wrap media-split" data-reveal>
+                  {b.items.map((m) => (
+                    <div class:list={["split-cell", { "is-fill": m.fill }]}>
+                      <Media {...m} sizes={HALF} />
+                    </div>
+                  ))}
+                </figure>
+              </section>
+            );
+          }
+          // "full" goes edge to edge; pair and offset stay in the column
+          if (b.layout === "full") {
+            return (
+              <figure
+                class:list={[
+                  "bleed",
+                  "media-full",
+                  `tone-${b.tone}`,
+                  // cut-out images (with shadow) sit in the column on a full-width band
+                  { "is-cutout": b.items.some((m) => m.shadow || !m.src) },
+                ]}
+              >
+                {b.items.map((m) =>
+                  !m.src ? (
+                    <div class="wrap" data-reveal>
+                      <Media {...m} ratio="16 / 8" />
+                    </div>
+                  ) : m.shadow ? (
+                    <div class="wrap cutout" data-reveal>
+                      <Media {...m} sizes="(min-width: 1300px) 1200px, 92vw" />
+                    </div>
+                  ) : (
+                    <Media {...m} sizes={FULL} />
+                  ),
+                )}
+                {b.caption && <figcaption class="wrap caption t-small">{b.caption}</figcaption>}
+              </figure>
+            );
+          }
+          return (
+            <section class:list={["band", `tone-${b.tone}`]}>
+              <figure
+                class:list={["wrap", "media-block", `is-${b.layout}`]}
+                style={b.width ? `--media-w:${b.width};` : undefined}
+                data-reveal
+              >
+                <div class="media-grid">
+                  {b.items.map((m) => (
+                    <Media {...m} sizes={HALF} />
+                  ))}
+                </div>
+                {b.caption && <figcaption class="caption t-small">{b.caption}</figcaption>}
+              </figure>
+            </section>
+          );
+        }
+
+        if (b.type === "features") {
+          return (
+            <section class:list={["band", `tone-${b.tone}`]} aria-label={b.label}>
+              <div class="wrap features">
+                <h2 class="t-label features-label">{b.label}</h2>
+                {b.items.map((f, i) => {
+                  featureCount += 1;
+                  return (
+                    <div class:list={["feature", { "is-flipped": i % 2 === 1 }]} data-reveal>
+                      <div class="feature-text">
+                        <span class="feature-num">{pad(featureCount)}</span>
+                        <h3 class="feature-title">{f.title}</h3>
+                        {f.body.map((p) => (
+                          <p>{bold(p).map((x) => ("b" in x ? <strong>{x.b}</strong> : x.t))}</p>
+                        ))}
+                      </div>
+                      <div class:list={["feature-media", { "has-logo": f.logo }]}>
+                        {f.gallery ? (
+                          <div class:list={["feature-posts", { "is-single": f.gallery.length === 1 }]} style={`--n:${f.gallery.length};`}>
+                            {f.gallery.map((m) => (
+                              <div class="post">
+                                <Media {...m} sizes="(min-width: 900px) 200px, 50vw" />
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <Media {...(f.media ?? {})} ratio="4 / 3" sizes="(min-width: 900px) 60vw, 100vw" />
+                        )}
+                        {f.logo && (
+                          <div class="feature-logo">
+                            <Media {...f.logo} sizes="240px" />
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+          );
+        }
+
+        if (b.type === "results") {
+          return (
+            <section class:list={["band", `tone-${b.tone}`]}>
+              <div class="wrap row" data-reveal>
+                <h2 class="t-label row-label">{b.label}</h2>
+                <div class="row-body">
+                  {b.lead && <p class="lead results-lead">{b.lead}</p>}
+                  <ul class="results">
+                    {b.items.map((r) => (
+                      <li>{r}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </section>
+          );
+        }
+      })
+    }
+
+    <!-- ============ Next project ============ -->
+    {
+      next && next.id !== entry.id && (
+        <section class="band tone-default next-band">
+          <a
+            href={`/projects/${next.id}/`}
+            class="wrap next"
+            style={`--tilt:${next.data.coverTilt || -1.5}deg; --ratio:${next.data.coverRatio};`}
+          >
+            <span class="next-text">
+              <span class="t-label next-kicker">Next project</span>
+              <span class="next-title">
+                {next.data.title}
+                <span class="next-arrow" aria-hidden="true">→</span>
+              </span>
+              <span class="next-cat">{next.data.category}</span>
+            </span>
+            <span class="next-cover">
+              <Image src={next.data.cover} alt="" widths={[400, 800]} sizes="320px" loading="lazy" />
+            </span>
+          </a>
+        </section>
+      )
+    }
+  </article>
+</Layout>
+
+<style>
+  .project {
+    --side: clamp(16px, 6vw, 112px);
+    --space: clamp(72px, 9vw, 136px);
+    --text-max: 640px;
+  }
+
+  /* Centred content column used inside every band */
+  .wrap {
+    width: min(1200px, 100% - var(--side) * 2);
+    margin-inline: auto;
+  }
+
+  /* ---------- Bands (full-width sections) ---------- */
+  .band {
+    padding-block: calc(var(--space) / 2);
+  }
+  .band.tone-accent,
+  .band.tone-soft {
+    padding-block: calc(var(--space) * 0.85);
+  }
+  /* Colour tones redefine the text tokens, so everything inside adapts */
+  .tone-accent {
+    background: var(--accent);
+    color: var(--accent-ink);
+    --ink: var(--accent-ink);
+    --body: color-mix(in srgb, var(--accent-ink) 82%, transparent);
+    --muted: color-mix(in srgb, var(--accent-ink) 60%, transparent);
+    --line: color-mix(in srgb, var(--accent-ink) 22%, transparent);
+  }
+  .tone-soft {
+    background: var(--accent-soft, color-mix(in srgb, var(--accent) 7%, white));
+  }
+
+  .bleed {
+    margin: 0;
+    width: 100%;
+  }
+  .bleed :global(.media) {
+    width: 100%;
+  }
+
+  /* ---------- Opening block ---------- */
+  .opening {
+    min-height: calc(100svh - var(--header-h));
+    display: flex;
+    padding-block: clamp(16px, 3vw, 40px) clamp(48px, 6vw, 80px);
+    box-sizing: border-box;
+  }
+  .opening-inner {
+    display: flex;
+    flex-direction: column;
+    gap: clamp(40px, 6vw, 72px);
+  }
+  .crumbs {
+    color: var(--muted);
+  }
+  .back:hover {
+    color: var(--ink);
+  }
+  .head {
+    max-width: 980px;
+    margin-top: auto;
+  }
+  .eyebrow {
+    margin: 0 0 16px;
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .headline {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(34px, 4.6vw, 68px);
+    line-height: 1.03;
+    letter-spacing: -0.01em;
+    max-width: 17ch;
+  }
+  .summary {
+    margin: 24px 0 0;
+    max-width: var(--text-max);
+    font-size: clamp(17px, 1.3vw, 20px);
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  /* In short: two tables side by side, same row style */
+  .overview-label {
+    margin: 0 0 16px;
+    font-weight: 400;
+  }
+  .overview-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 32px clamp(40px, 5vw, 72px);
+    align-items: start;
+  }
+  .facts {
+    margin: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .fact {
+    display: grid;
+    grid-template-columns: 104px minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+    padding: 11px 0;
+    border-top: 1px solid var(--line);
+  }
+  .fact dt {
+    font-size: 14px;
+    line-height: 1.45;
+    color: var(--muted);
+  }
+  .fact dd {
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.55;
+  }
+
+  /* ---------- Hero and full-width media ---------- */
+  .hero :global(.media) {
+    max-height: 100svh;
+    object-fit: cover;
+  }
+  .media-full.tone-accent,
+  .media-full.tone-soft {
+    padding-block: calc(var(--space) / 2);
+  }
+  .media-full.is-cutout {
+    padding-block: calc(var(--space) / 2);
+  }
+  /* Consecutive blocks of the same colour read as one block */
+  .tone-soft + .tone-soft,
+  .tone-accent + .tone-accent {
+    padding-top: 0;
+  }
+  .cutout {
+    display: flex;
+    justify-content: center;
+  }
+  .cutout :global(.media) {
+    width: min(100%, 1000px);
+  }
+  .caption {
+    margin-top: 12px;
+    color: var(--muted);
+  }
+
+  /* ---------- Label + text rows ---------- */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  }
+  .row-label {
+    margin: 0;
+    padding-top: 6px;
+    font-weight: 400;
+  }
+  .row-body {
+    max-width: var(--text-max);
+  }
+  .lead {
+    font-size: clamp(20px, 1.6vw, 24px);
+    line-height: 1.3;
+    margin: 0 0 20px;
+    color: var(--ink);
+  }
+  .prose p:not(.lead) {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--body);
+    margin: 0 0 16px;
+  }
+  .points {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 16px;
+  }
+  .points li {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--body);
+    padding-left: 20px;
+    position: relative;
+  }
+  .points li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.8em;
+    width: 8px;
+    height: 1px;
+    background: var(--ink);
+  }
+  .points strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  .row-num {
+    display: block;
+    color: var(--highlight, var(--ink));
+    margin-bottom: 6px;
+  }
+  .sub {
+    margin-top: 28px;
+  }
+  .sub-title {
+    font-weight: 500;
+    font-size: 17px;
+    margin: 0 0 8px;
+  }
+  /* A titled block after a list of items reads as a new part */
+  .sub:has(.items) + .sub:not(.is-stage) {
+    margin-top: 44px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .sub:has(.items) + .sub:not(.is-stage) .sub-title {
+    font-size: 21px;
+    margin-bottom: 14px;
+  }
+  .prose p.tagline {
+    font-style: italic;
+    color: var(--muted);
+    font-size: 18px;
+    margin: -8px 0 24px;
+  }
+  .sub.is-stage {
+    margin-top: 44px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+  }
+  .sub.is-stage .sub-title {
+    font-size: 21px;
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .sub-num {
+    color: var(--highlight, var(--ink));
+    font-size: 15px;
+    font-variant-numeric: tabular-nums;
+  }
+  .prose p.sub-lead {
+    font-style: italic;
+    color: var(--muted);
+    margin: 0 0 20px;
+  }
+  .prose p strong,
+  .item dd strong,
+  .part-body strong,
+  .feature-text p strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .items {
+    display: grid;
+    gap: 20px;
+    margin: 0;
+  }
+  .item dt {
+    font-weight: 500;
+    font-size: 17px;
+    color: var(--ink);
+    margin-bottom: 4px;
+  }
+  .item dd {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--body);
+  }
+  /* The decision: the one line to remember from a section */
+  .decision {
+    margin-top: 32px;
+    padding: 4px 0 4px 20px;
+    border-left: 3px solid var(--highlight, var(--ink));
+  }
+  .decision-k {
+    display: block;
+    font-size: 13px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .prose .decision-t {
+    margin: 0;
+    font-size: clamp(19px, 1.5vw, 22px);
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .prose .note {
+    margin-top: 24px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  /* ---------- Part divider ---------- */
+  .part.band {
+    padding-block: clamp(80px, 11vw, 160px);
+  }
+  .part-title {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(34px, 4.6vw, 64px);
+    line-height: 1.03;
+    letter-spacing: -0.01em;
+  }
+  .part-body {
+    margin: 24px 0 0;
+    font-size: clamp(17px, 1.3vw, 20px);
+    line-height: 1.5;
+    color: var(--body);
+  }
+  .part-note {
+    display: inline-block;
+    margin: 24px 0 0;
+    padding: 6px 12px;
+    font-size: 13px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+  }
+
+  /* A diagram directly after its text sits closer to it */
+  .band.tone-default:not(.diagram-band) + .diagram-band.tone-default,
+  .band.tone-soft + .diagram-band.tone-soft,
+  .band.tone-accent + .diagram-band.tone-accent {
+    padding-top: 0;
+  }
+
+  /* ---------- Gallery: two columns, uneven sizes ---------- */
+  .gallery {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 20px;
+    margin-block: 0;
+  }
+  .g-col {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-width: 0;
+  }
+  .g-item {
+    min-width: 0;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  /* The last image of the right column fills the space left */
+  /* The filling image is shown whole, on the project's second colour */
+  .g-item.is-fill {
+    flex: 1;
+    position: relative;
+    min-height: 120px;
+    background: var(--highlight, var(--accent-soft));
+  }
+  .g-item.is-fill :global(.media) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: contain;
+  }
+  @media (max-width: 899px) {
+    .gallery {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }
+    .g-col {
+      gap: 12px;
+    }
+    .g-col-2 {
+      flex-direction: row;
+    }
+    .g-col-2 .g-item {
+      flex: 1;
+    }
+  }
+
+  /* ---------- Trio: one large image and two offset ones ---------- */
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: 24px;
+    margin-block: 0;
+    align-items: start;
+  }
+  .t-item {
+    min-width: 0;
+  }
+  .t-item :global(.media) {
+    border-radius: 14px;
+  }
+  /* 1: large, top left */
+  .t-1 {
+    grid-column: 1 / 9;
+    grid-row: 1;
+  }
+  /* 2: portrait, right, starting lower */
+  .t-2 {
+    grid-column: 9 / 13;
+    grid-row: 1 / 3;
+    margin-top: clamp(120px, 17vw, 260px);
+  }
+  /* 3: landscape, under the first, shifted right */
+  .t-3 {
+    grid-column: 3 / 9;
+    grid-row: 2;
+  }
+  @media (max-width: 899px) {
+    .trio {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: 16px;
+    }
+    .t-1,
+    .t-2,
+    .t-3 {
+      grid-column: 1;
+      grid-row: auto;
+      margin-top: 0;
+    }
+    .t-2 {
+      width: 72%;
+      margin-left: auto;
+    }
+  }
+
+  /* ---------- Stagger: two images, offset and overlapping ---------- */
+  .stagger {
+    display: flex;
+    flex-direction: column;
+    margin-block: 0;
+  }
+  .st-item {
+    min-width: 0;
+  }
+  .st-1 {
+    width: 60%;
+  }
+  .st-1 :global(.media) {
+    border-radius: 16px;
+    border: 1px solid var(--line);
+  }
+  .st-2 {
+    position: relative;
+    width: 72%;
+    margin-left: auto;
+    margin-top: -14%;
+  }
+  .st-2 :global(.media) {
+    filter: drop-shadow(0 18px 36px rgba(10, 20, 40, 0.14)) drop-shadow(0 2px 6px rgba(10, 20, 40, 0.06));
+  }
+  @media (max-width: 899px) {
+    .st-1,
+    .st-2 {
+      width: 100%;
+      margin-top: 0;
+    }
+    .stagger {
+      gap: 16px;
+    }
+  }
+
+  /* ---------- Split media: two halves of the screen ---------- */
+  .media-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    margin-block: 0;
+  }
+  .split-cell {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+  .split-cell.is-fill {
+    position: relative;
+    overflow: hidden;
+  }
+  .split-cell.is-fill :global(.media) {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 25%;
+  }
+  @media (max-width: 899px) {
+    .media-split {
+      grid-template-columns: 1fr;
+    }
+    .split-cell.is-fill {
+      aspect-ratio: 4 / 3;
+    }
+  }
+
+  /* ---------- Pair / offset media ---------- */
+  .media-block {
+    margin-block: 0;
+  }
+  .media-grid {
+    display: grid;
+    gap: 24px;
+  }
+  .is-pair .media-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+  }
+  .is-offset .media-grid,
+  .is-offset .caption {
+    width: min(100%, 66%);
+    margin-left: auto;
+    margin-right: 6%;
+  }
+  /* Centred image; a width above 100% lets it extend past the text column */
+  .is-center .media-grid,
+  .is-center .caption {
+    --w: min(var(--media-w, 66%), 100vw - 32px);
+    width: var(--w);
+    margin-inline: calc((100% - var(--w)) / 2);
+  }
+
+  /* ---------- Features ---------- */
+  /* Social posts: one row, alternately raised and lowered */
+  .feature-posts {
+    display: grid;
+    grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+  .post {
+    min-width: 0;
+  }
+  /* Vertical videos stay small, centred in the column */
+  .feature-posts:has(video) {
+    max-width: 560px;
+    margin-inline: auto;
+  }
+  /* A single post stays at a readable size, centred in the column */
+  .feature-posts.is-single {
+    max-width: 380px;
+    margin-inline: auto;
+  }
+  .post:nth-child(even) {
+    margin-top: 48px;
+  }
+  .feature-posts :global(.media) {
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    box-shadow: 0 12px 28px -14px rgba(10, 20, 40, 0.22);
+  }
+  @media (max-width: 899px) {
+    .feature-posts {
+      gap: 10px;
+    }
+    .post:nth-child(even) {
+      margin-top: 28px;
+    }
+  }
+  .feature-media.has-logo {
+    position: relative;
+    padding-top: 40px;
+  }
+  .feature-logo {
+    position: absolute;
+    top: 0;
+    left: 6%;
+    width: 34%;
+    padding: 16px 20px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow:
+      0 1px 2px rgba(10, 20, 40, 0.06),
+      0 12px 28px -10px rgba(10, 20, 40, 0.18);
+  }
+  .features-label {
+    margin: 0 0 40px;
+    font-weight: 400;
+  }
+  .feature {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.6fr);
+    gap: clamp(32px, 5vw, 80px);
+    align-items: start;
+  }
+  .feature + .feature {
+    margin-top: clamp(96px, 11vw, 160px);
+  }
+  .feature.is-flipped {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr);
+  }
+  .feature.is-flipped .feature-text {
+    order: 2;
+  }
+  .feature-text {
+    padding-top: 8px;
+    max-width: 460px;
+  }
+  .feature-num {
+    display: block;
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .feature-title {
+    margin: 0 0 16px;
+    font-weight: 400;
+    font-size: clamp(22px, 1.8vw, 26px);
+    line-height: 1.2;
+  }
+  .feature-text p {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--body);
+    margin: 0 0 14px;
+  }
+
+  /* ---------- Results ---------- */
+  .results-lead {
+    font-size: clamp(26px, 2.4vw, 36px);
+    line-height: 1.15;
+    margin-bottom: 32px;
+  }
+  .results {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .results li {
+    border-top: 1px solid var(--line);
+    padding: 18px 0;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  /* ---------- Next project: one compact row ---------- */
+  .next-band {
+    padding-block: clamp(48px, 6vw, 80px);
+  }
+  .next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 32px;
+  }
+  .next-text {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .next-kicker {
+    margin-bottom: 6px;
+  }
+  .next-title {
+    font-size: clamp(30px, 3.4vw, 48px);
+    line-height: 1.05;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+  }
+  .next-arrow {
+    font-size: 0.6em;
+    transition: translate 400ms var(--ease-out);
+  }
+  .next-cat {
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .next-cover {
+    display: block;
+    width: clamp(110px, 10vw, 150px);
+    aspect-ratio: var(--ratio);
+    max-height: 170px;
+    overflow: hidden;
+    background: #f1f1f1;
+    rotate: var(--tilt);
+    margin-right: 12px;
+    transition: rotate 500ms var(--ease-out), scale 500ms var(--ease-out);
+  }
+  .next-cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .next:hover .next-cover,
+  .next:focus-visible .next-cover {
+    rotate: calc(var(--tilt) * -1.6);
+    scale: 1.04;
+  }
+  .next:hover .next-arrow,
+  .next:focus-visible .next-arrow {
+    translate: 8px 0;
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 899px) {
+    .opening {
+      min-height: auto;
+    }
+    .overview-grid {
+      grid-template-columns: 1fr;
+      gap: 28px;
+    }
+    .fact {
+      grid-template-columns: 88px minmax(0, 1fr);
+    }
+    .row {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .prose p:not(.lead),
+    .points li,
+    .feature-text p {
+      font-size: 16px;
+    }
+    .is-pair .media-grid {
+      grid-template-columns: 1fr;
+    }
+    .is-offset .media-grid,
+    .is-offset .caption,
+    .is-center .media-grid,
+    .is-center .caption {
+      width: 100%;
+      margin: 0;
+    }
+    .feature,
+    .feature.is-flipped {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .feature.is-flipped .feature-text {
+      order: 0;
+    }
+    .next-cover {
+      width: 84px;
+      max-height: 105px;
+      margin-right: 6px;
+    }
+  }
+</style>
+
+<script>
+  // Pause looping videos when they leave the viewport
+  const vids = document.querySelectorAll<HTMLVideoElement>("video[data-autopause]");
+  if (vids.length && "IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target as HTMLVideoElement;
+        if (e.isIntersecting) v.play().catch(() => {});
+        else v.pause();
+      }
+    });
+    vids.forEach((v) => io.observe(v));
+  }
+</script>

@@ -1,72 +1,117 @@
-
 ---
 import "../styles/global.css";
-import Navbar from "../components/Navbar.astro";
-import Analytics from '@vercel/analytics/astro';
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import Analytics from "@vercel/analytics/astro";
 import SpeedInsights from "@vercel/speed-insights/astro";
 
-const { title, description, canonical, navVariant = "light" } = Astro.props;
+interface Props {
+  title: string;
+  description: string;
+  canonical?: string;
+  /** Social preview image (absolute URL); defaults to the site preview */
+  ogImage?: string;
+  ogImageAlt?: string;
+  ogType?: "website" | "article" | "profile";
+  /** Home only: header floats over the content instead of sitting on top */
+  overlayHeader?: boolean;
+  /** Hide the global footer when a page renders its own */
+  footer?: boolean;
+  /** Project pages: colour the header with the project accent */
+  accent?: { bg: string; ink: string; soft?: string; highlight?: string };
+}
+
+const {
+  title,
+  description,
+  canonical = new URL(Astro.url.pathname, Astro.site).href,
+  ogImage = new URL("/og-image.png", Astro.site).href,
+  ogImageAlt = "Asia Castano, Marketing & Communications Specialist based in Switzerland",
+  ogType = "website",
+  overlayHeader = false,
+  footer = true,
+  accent,
+} = Astro.props;
+const themeStyle = accent
+  ? `--accent:${accent.bg};--accent-ink:${accent.ink};${accent.soft ? `--accent-soft:${accent.soft};` : ""}${accent.highlight ? `--highlight:${accent.highlight};` : ""}`
+  : undefined;
 ---
 
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width" />
+<!doctype html>
+<html lang="en-GB" style={themeStyle}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>document.documentElement.classList.add("js");</script>
 
-  <link rel="canonical" href={canonical} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
 
-  <title>{title}</title>
-  <meta name="description" content={description} />
+    <meta name="author" content="Asia Castano" />
+    <meta name="theme-color" content="#ffffff" />
 
-  <meta property="og:title" content={title} />
-  <meta property="og:description" content={description} />
-  <meta property="og:type" content="website" />
-  <meta property="og:url" content={canonical} />
-  <meta property="og:site_name" content="Asia Castano Portfolio" />
-  <meta property="og:image" content="https://asiacastano.com/og-image.png" />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Asia Castano portfolio preview" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Asia Castano" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:alt" content={ogImageAlt} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
+    <slot name="head" />
 
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content={title} />
-  <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content="https://asiacastano.com/og-image.png" />
+    <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-  <link rel="shortcut icon" href="/favicon.ico" />
-  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-  <link rel="manifest" href="/site.webmanifest" />
 
-  <!-- Font -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600&family=Kalam:wght@300;400;700&display=swap"
-    rel="stylesheet"
-  />
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-6SRD0DNPNM"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-6SRD0DNPNM"></script>
+    <script is:inline>
+      window.dataLayer = window.dataLayer || [];
+      function gtag() { dataLayer.push(arguments); }
+      gtag("js", new Date());
+      gtag("config", "G-6SRD0DNPNM");
+    </script>
+  </head>
 
-  gtag('config', 'G-6SRD0DNPNM');
-  
-</script> 
-  
-</head>
-
-  <body class="bg-[#FAFAFA] text-[#1f1f1f] antialiased">
-    <Navbar variant={navVariant} />
-    <main>
+  <body id="top">
+    <a class="skip-link" href="#main">Skip to content</a>
+    <Header overlay={overlayHeader} accent={!!accent} />
+    <main id="main">
       <slot />
     </main>
+    {footer && <Footer contained={!!accent} />}
 
-<Analytics/>
-<SpeedInsights/>
+    <Analytics />
+    <SpeedInsights />
+
+    <script>
+      // One-time fade-up for anything marked data-reveal
+      const els = document.querySelectorAll<HTMLElement>("[data-reveal]");
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver(
+          (entries) => {
+            for (const e of entries) {
+              if (e.isIntersecting) {
+                e.target.classList.add("is-visible");
+                io.unobserve(e.target);
+              }
+            }
+          },
+          { rootMargin: "0px 0px -8% 0px" },
+        );
+        els.forEach((el) => io.observe(el));
+      } else {
+        els.forEach((el) => el.classList.add("is-visible"));
+      }
+    </script>
   </body>
 </html>

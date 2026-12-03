@@ -1,82 +1,132 @@
-<footer class="bg-[#113857] text-white">
-  <div class="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
+---
+interface Props {
+  /** Align to the centred content column (project pages) */
+  contained?: boolean;
+}
+import EmailPop from "./EmailPop.astro";
+const { contained = false } = Astro.props;
+const year = new Date().getFullYear();
+const email = "asia.castano@hotmail.com";
+const linkedin = "https://www.linkedin.com/in/asiacastano/";
+---
 
-    <div class="grid gap-14 md:grid-cols-[1.5fr_0.7fr_0.8fr] md:gap-20">
-
-      <!-- CTA -->
-      <div>
-        <p class="font-title text-[46px] leading-[0.9] tracking-[0.02em] text-white md:text-[72px]">
-          LET'S GET IN TOUCH
-        </p>
-
-        <p class="mt-6 max-w-md text-sm leading-7 text-white/72 md:text-base md:leading-8">
-          I'm currently looking for opportunities where I can contribute to meaningful digital products. <br/> Feel free to reach out!
-        </p>
-      </div>
-
-      <!-- Navigation -->
-      <div>
-        <p class="text-[11px] uppercase tracking-[0.2em] text-white/45">
-          Navigation
-        </p>
-
-        <ul class="mt-5 space-y-2 text-sm text-white/72 md:text-[15px]">
-          <li>
-            <a href="/" class="inline-block transition duration-300 hover:translate-x-1 hover:text-white">
-              Home
-            </a>
-          </li>
-          <li>
-            <a href="/projects" class="inline-block transition duration-300 hover:translate-x-1 hover:text-white">
-              Projects
-            </a>
-          </li>
-         
-        </ul>
-      </div>
-
-      <!-- Contact -->
-      <div>
-        <p class="text-[11px] uppercase tracking-[0.2em] text-white/45">
-          Contact
-        </p>
-
-        <ul class="mt-5 space-y-2 text-sm text-white/72 md:text-[15px]">
-          <li>
-            <a
-              href="mailto:asia.castano@hotmail.com"
-              class="inline-block transition duration-300 hover:translate-x-1 hover:text-white"
-            >
-              asia.castano@hotmail.com
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://www.linkedin.com/in/asiacastano/"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="inline-block transition duration-300 hover:translate-x-1 hover:text-white"
-            >
-              LinkedIn
-            </a>
-          </li>
-        </ul>
-      </div>
-
-    </div>
-
-    <!-- Footer bottom -->
-    <div class="mt-14 border-t border-white/10 pt-6 flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
-
-      <p class="text-sm text-white/45">
-        © 2026 Asia Castano
+<footer class="site-footer">
+  <div class:list={["inner", { "is-contained": contained }]}>
+    <div class="top">
+      <p class="pitch">
+        Marketing &amp; Communications<br />Specialist based in Switzerland.
       </p>
 
-      <p class="text-sm text-white/40">
-        This portfolio was designed and developed by me using Astro and Tailwind.
-      </p>
+      <nav class="col" aria-label="Footer">
+        <p class="col-title">Pages</p>
+        <a class="u-link" href="/">Home</a>
+        <a class="u-link" href="/about">About</a>
+      </nav>
 
+      <div class="col">
+        <p class="col-title">Contact</p>
+        <EmailPop class="u-link copy-link" alignRight>Email ↗</EmailPop>
+        <a class="u-link" href={linkedin} target="_blank" rel="noopener noreferrer">
+          LinkedIn ↗<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
     </div>
 
+    <p class="wordmark" aria-hidden="true">Asia Castano</p>
+
+    <div class="bottom">
+      <p class="copy">© {year} Asia Castano</p>
+      <a class="to-top u-link" href="#top">Back to top ↑</a>
+    </div>
   </div>
 </footer>
+
+<style>
+  .site-footer {
+    position: relative;
+    z-index: 2;
+    --f-ink: #f3f5f9;
+    --f-muted: rgba(243, 245, 249, 0.55);
+    background: #0f1a2e;
+    color: var(--f-ink);
+    overflow-x: clip;
+  }
+  .inner {
+    padding: clamp(48px, 6vw, 72px) var(--gutter) 24px;
+  }
+  .inner.is-contained {
+    --side: clamp(16px, 6vw, 112px);
+    width: min(1200px, 100% - var(--side) * 2);
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+  .top {
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    gap: 40px clamp(48px, 8vw, 128px);
+    align-items: start;
+  }
+  .pitch {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.45;
+    color: var(--f-ink);
+  }
+  .col {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    font-size: 16px;
+  }
+  .col-title {
+    margin: 0 0 6px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--f-muted);
+  }
+  .col :global(.copy-link) {
+    background-color: transparent;
+    border: 0;
+    padding: 0 0 1px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .wordmark {
+    margin: clamp(32px, 4vw, 48px) 0 0;
+    font-size: clamp(32px, 4.2vw, 64px);
+    font-weight: 500;
+    line-height: 0.85;
+    letter-spacing: -0.045em;
+    white-space: nowrap;
+    color: var(--f-ink);
+    user-select: none;
+  }
+  .bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(243, 245, 249, 0.16);
+    font-size: 13px;
+  }
+  .copy {
+    margin: 0;
+    color: var(--f-muted);
+  }
+  .to-top {
+    color: var(--f-ink);
+  }
+  @media (max-width: 699px) {
+    .top {
+      grid-template-columns: 1fr 1fr;
+    }
+    .pitch {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

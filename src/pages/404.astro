@@ -1,0 +1,42 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="Page not found | Asia Castano" description="This page doesn't exist. Go back to Asia Castano's portfolio.">
+  <section class="nf">
+    <p class="t-label">404</p>
+    <h1 class="nf-title">This page doesn't exist.</h1>
+    <p class="nf-text">It may have been moved, or the link may be wrong.</p>
+    <a class="nf-btn" href="/">Back to home</a>
+  </section>
+</Layout>
+
+<style>
+  .nf {
+    min-height: 60vh;
+    display: grid;
+    align-content: center;
+    justify-items: start;
+    gap: 16px;
+    padding: 96px var(--gutter);
+    max-width: 1200px;
+    margin-inline: auto;
+  }
+  .nf-title {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 64px);
+    line-height: 1.1;
+  }
+  .nf-text {
+    margin: 0 0 12px;
+    color: var(--body);
+  }
+  .nf-btn {
+    padding: 14px 26px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 500;
+  }
+</style>

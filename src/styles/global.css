@@ -1,135 +1,172 @@
 @import "tailwindcss";
+@import "@fontsource-variable/maven-pro";
 
+/* ---------- Tokens ---------- */
+:root {
+  --bg: #ffffff;
+  --ink: #111111;
+  --body: #3d3d3d;
+  --muted: #8c8c8c;
+  --line: #e4e4e4;
+  --link: #0a66c2;
+
+  --font: "Maven Pro Variable", "Maven Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --gutter: 32px;
+  --header-h: 84px;
+
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --dur: 450ms;
+}
+
+@media (max-width: 899px) {
+  :root {
+    --gutter: 16px;
+    --header-h: 72px;
+  }
+}
+
+/* ---------- Base ---------- */
 html {
-  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+html,
+body {
+  /* full-bleed sections use 100vw; never let them cause sideways scroll */
+  overflow-x: clip;
 }
 
 body {
-  font-family: "Inter", sans-serif;
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
-.font-title {
-  font-family: "Bebas Neue", sans-serif;
+img,
+video {
+  display: block;
+  max-width: 100%;
+  height: auto;
 }
 
-.font-hand {
-  font-family: "Kalam", cursive;
+a {
+  color: inherit;
+  text-decoration: none;
 }
 
-h2 {
-  color: #113857;
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
 }
 
-.animate-fade-up {
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: -100px;
+  z-index: 100;
+  background: var(--ink);
+  color: var(--bg);
+  padding: 8px 12px;
+  font-size: 14px;
+}
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ---------- Type scale (from the home mockup) ---------- */
+.t-display {
+  font-size: clamp(24px, 2.1vw + 0.2rem, 30px);
+  line-height: 1.08;
+  font-weight: 400;
+  letter-spacing: -0.005em;
+  margin: 0;
+}
+
+.t-lead {
+  font-size: clamp(16px, 1.1vw + 0.3rem, 20px);
+  line-height: 1.3;
+  color: var(--muted);
+  margin: 0;
+}
+
+.t-small {
+  font-size: 13px;
+  line-height: 1.35;
+}
+
+.t-label {
+  font-size: 13px;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ---------- Underline that draws in on hover ---------- */
+.u-link {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  transition: background-size 300ms var(--ease-out);
+  padding-bottom: 1px;
+}
+.u-link:hover,
+.u-link:focus-visible,
+.u-link[aria-current="page"] {
+  background-size: 100% 1px;
+}
+
+/* ---------- Scroll reveal (enabled by JS, so content shows without it) ---------- */
+.js [data-reveal] {
   opacity: 0;
   transform: translateY(24px);
-  animation: fadeUp 0.9s ease-out forwards;
+  transition:
+    opacity 700ms var(--ease-out),
+    transform 700ms var(--ease-out);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.js [data-reveal].is-visible {
+  opacity: 1;
+  transform: none;
 }
 
-.animate-delay-1 {
-  animation-delay: 0.15s;
-}
-
-.animate-delay-2 {
-  animation-delay: 0.3s;
-}
-
-.animate-delay-3 {
-  animation-delay: 0.45s;
-}
-
-@keyframes fadeUp {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* Rispetta chi preferisce meno animazioni */
 @media (prefers-reduced-motion: reduce) {
-  .animate-fade-up,
-  .animate-delay-1,
-  .animate-delay-2,
-  .animate-delay-3 {
-    opacity: 1 !important;
-    transform: none !important;
-    animation: none !important;
+  *,
+  *::before,
+  *::after {
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    transform: none;
   }
 }
 
-
-
-summary::-webkit-details-marker {
+/* ---------- Copy-email buttons (script in Header.astro) ---------- */
+.copy-done {
   display: none;
 }
-
-summary {
-  list-style: none;
+.is-copied .copy-idle {
+  display: none;
 }
-
-
-
-.accordion-reveal {
-  opacity: 0;
-}
-
-details[open] .accordion-reveal {
-  animation: accordionFade 0.4s ease-out 0.18s forwards;
-}
-
-@keyframes accordionFade {
-  from {
-    opacity: 0;
-  }
-
-  to {
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .accordion-reveal,
-  details[open] .accordion-reveal {
-    opacity: 1 !important;
-    animation: none !important;
-  }
-}
-
-
-.projects-intro {
-  max-width: 700px;
-  margin-bottom: 50px;
-}
-
-.projects-intro p {
-  font-size: 18px;
-  line-height: 1.7;
-  color: #444;
-}
-
-
-
-
-.reveal-section {
-  opacity: 0;
-  transform: translateY(36px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
-}
-
-.reveal-section.is-visible {
-  opacity: 1;
-  transform: translateY(0);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .reveal-section {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
-  }
+.is-copied .copy-done {
+  display: inline;
 }

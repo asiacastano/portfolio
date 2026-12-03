@@ -4,7 +4,7 @@ export const projects = [
     slug: "brio",
     category: "ux-ui",
     tags: ["UX/UI Design", "Prototyping", "Usability testing"],
-    image: "/images/brio1.png",
+    image: "/images/brio-hero.png",
     excerpt:
       "Helping people balance dietary needs and social dining through a more flexible and transparent restaurant experience.",
   },

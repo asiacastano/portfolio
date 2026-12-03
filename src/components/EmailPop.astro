@@ -1,0 +1,151 @@
+---
+/**
+ * "Email" trigger that opens a small box with the address,
+ * a Copy button and an Open mail link (same as the menu's Contact box).
+ * Copy behaviour comes from the script in Header.astro ([data-copy-email]).
+ */
+interface Props {
+  class?: string;
+  /** where the box opens */
+  up?: boolean;
+  alignRight?: boolean;
+}
+const { class: cls = "", up = false, alignRight = false } = Astro.props;
+const email = "asia.castano@hotmail.com";
+---
+
+<span class:list={["ep", { "is-up": up, "is-right": alignRight }]}>
+  <button class={cls} type="button" aria-expanded="false" data-ep-btn>
+    <slot />
+  </button>
+  <span class="ep-box" role="dialog" aria-label="Email" hidden data-ep-box>
+    <span class="ep-label">Email</span>
+    <span class="ep-email">{email}</span>
+    <span class="ep-actions">
+      <button class="ep-btn is-primary" type="button" data-copy-email={email}>
+        <span class="copy-idle">Copy</span><span class="copy-done">Copied ✓</span>
+      </button>
+      <a class="ep-btn" href={`mailto:${email}`}>Open mail ↗</a>
+    </span>
+  </span>
+</span>
+
+<style>
+  .ep {
+    position: relative;
+    display: inline-block;
+  }
+  .ep > button {
+    font-family: inherit;
+    cursor: pointer;
+  }
+  .ep-box {
+    position: absolute;
+    z-index: 20;
+    top: calc(100% + 12px);
+    left: 0;
+    display: block;
+    width: max-content;
+    padding: 18px 20px 20px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.35);
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 400;
+    animation: ep-in 220ms var(--ease-out);
+  }
+  .ep-box[hidden] {
+    display: none;
+  }
+  .is-up .ep-box {
+    top: auto;
+    bottom: calc(100% + 12px);
+  }
+  .is-right .ep-box {
+    left: auto;
+    right: 0;
+  }
+  @keyframes ep-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+  }
+  .ep-label {
+    display: block;
+    margin: 0 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ep-email {
+    display: block;
+    margin: 0 0 16px;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .ep-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .ep-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+    transition:
+      background-color 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+  .ep-btn.is-primary,
+  .ep-btn:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .ep-btn.is-primary:hover {
+    opacity: 0.85;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>(".ep").forEach((wrap) => {
+    const btn = wrap.querySelector<HTMLButtonElement>("[data-ep-btn]")!;
+    const box = wrap.querySelector<HTMLElement>("[data-ep-box]")!;
+    const set = (open: boolean) => {
+      btn.setAttribute("aria-expanded", String(open));
+      box.hidden = !open;
+    };
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const open = box.hidden;
+      // only one box open at a time
+      document.querySelectorAll<HTMLElement>("[data-ep-box]").forEach((b) => {
+        if (b !== box && !b.hidden) {
+          b.hidden = true;
+          b.parentElement?.querySelector("[data-ep-btn]")?.setAttribute("aria-expanded", "false");
+        }
+      });
+      set(open);
+    });
+    document.addEventListener("click", (e) => {
+      if (!box.hidden && !box.contains(e.target as Node)) set(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !box.hidden) {
+        set(false);
+        btn.focus();
+      }
+    });
+  });
+</script>

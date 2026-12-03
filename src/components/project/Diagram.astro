@@ -1,0 +1,728 @@
+---
+/*
+  Diagrams drawn in HTML/CSS, so they stay sharp, adapt to mobile and keep
+  numbers as real text. Colours come from the project tokens:
+  --accent (main), --highlight (second colour), --accent-soft (light fill).
+*/
+interface Props {
+  kind: "marketplace" | "positioning" | "funnel" | "backward" | "pairs" | "table";
+  title?: string;
+  note?: string;
+  data: any;
+}
+const { kind, title, note, data } = Astro.props;
+
+const euro = (n: number) => `€${n.toLocaleString("en-GB")}`;
+const budgetTotal =
+  kind === "backward" && data?.budget?.items
+    ? data.budget.items.reduce((s: number, i: any) => s + Number(i.value || 0), 0)
+    : 0;
+---
+
+<figure class:list={["diagram", `d-${kind}`]}>
+  {title && <figcaption class="d-title">{title}</figcaption>}
+
+  {
+    kind === "marketplace" && (
+      <div class="mk">
+        {data.sides.map((side: any, i: number) => (
+          <>
+            {i === 1 && (
+              <div class="mk-center">
+                <span class="mk-arrow" aria-hidden="true">⟷</span>
+                <span class="mk-hub">
+                  {data.logo && <img class="mk-mark" src={data.logo} alt="" width="64" height="64" />}
+                  <span class="mk-hub-name">{data.center}</span>
+                </span>
+                <span class="mk-arrow" aria-hidden="true">⟷</span>
+              </div>
+            )}
+            <div class="mk-side">
+              <p class="mk-name">{side.name}</p>
+              <div class="mk-cols">
+                <div class="mk-col">
+                  <p class="mk-k">Give</p>
+                  <ul>
+                    {side.gives.map((g: string) => (
+                      <li>{g}</li>
+                    ))}
+                  </ul>
+                </div>
+                <div class="mk-col">
+                  <p class="mk-k">Get</p>
+                  <ul>
+                    {side.gets.map((g: string) => (
+                      <li>{g}</li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </>
+        ))}
+      </div>
+    )
+  }
+
+  {
+    kind === "positioning" && (
+      <div class="pos">
+        <div class="pos-plot" role="img" aria-label={`Positioning map. ${data.points.map((p: any) => p.name).join(", ")}.`}>
+          <span class="pos-axis pos-x" />
+          <span class="pos-axis pos-y" />
+          <span class="pos-l pos-l-xl">{data.x.low}</span>
+          <span class="pos-l pos-l-xh">{data.x.high}</span>
+          <span class="pos-l pos-l-yl">{data.y.low}</span>
+          <span class="pos-l pos-l-yh">{data.y.high}</span>
+          {data.points.map((p: any) => (
+            <span
+              class:list={["pos-pt", { "is-hl": p.highlight, "is-flip": p.x > 0.55 }]}
+              style={`left:${p.x * 100}%; bottom:${p.y * 100}%;`}
+            >
+              <span class="pos-dot" />
+              <span class="pos-name">{p.name}</span>
+            </span>
+          ))}
+        </div>
+        <p class="pos-caption">
+          <span>→ {data.x.label}</span>
+          <span>↑ {data.y.label}</span>
+        </p>
+      </div>
+    )
+  }
+
+  {
+    kind === "funnel" && (
+      <ol class="fn">
+        {data.stages.map((st: any, i: number) => (
+          <li class="fn-row" style={`--w:${100 - i * 14}%; --i:${i};`}>
+            <span class="fn-bar">
+              <span class="fn-stage">{st.name}</span>
+            </span>
+            <span class="fn-items">{st.items.join(" · ")}</span>
+          </li>
+        ))}
+      </ol>
+    )
+  }
+
+  {
+    kind === "backward" && (
+      <div class:list={["bw", { "is-h": data.horizontal, "no-budget": !data.budget }]}>
+        <ol class="bw-steps" style={`--n:${data.steps.length};`}>
+          {data.steps.map((st: any, i: number) => (
+            <li class:list={["bw-step", { "is-goal": i === 0, "is-money": i === data.steps.length - 1 }]}>
+              <span class="bw-value">{st.value}</span>
+              <span class="bw-label">{st.label}</span>
+              <span class="bw-note">{st.note}</span>
+            </li>
+          ))}
+        </ol>
+        {data.budget && (
+          <div class="bg">
+            <p class="bg-head">
+              <span>{data.budget.title ?? "Budget"}</span>
+              <strong>{euro(budgetTotal)}</strong>
+            </p>
+            <div class="bg-bar" role="img" aria-label={data.budget.items.map((i: any) => `${i.label} ${euro(i.value)}`).join(", ")}>
+              {data.budget.items.map((it: any, i: number) => (
+                <span class={`bg-seg s${i}`} style={`flex:${it.value}`} />
+              ))}
+            </div>
+            <ul class="bg-legend">
+              {data.budget.items.map((it: any, i: number) => (
+                <li>
+                  <span class={`bg-sw s${i}`} />
+                  <span class="bg-l">{it.label}</span>
+                  <span class="bg-v">{euro(it.value)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    )
+  }
+
+  {
+    kind === "pairs" && (
+      <div class="pr">
+        <p class="pr-h">{data.left}</p>
+        <p class="pr-h">{data.right}</p>
+        {data.rows.map((r: any) => (
+          <>
+            <p class="pr-a">{r.a}</p>
+            <p class="pr-b">
+              <span class="pr-arrow" aria-hidden="true">→</span>
+              {r.b}
+            </p>
+          </>
+        ))}
+      </div>
+    )
+  }
+
+  {
+    kind === "table" && (
+      <div class="tb-wrap">
+        <table class="tb">
+          <thead>
+            <tr>
+              {data.columns.map((c: any) => (
+                <th class:list={{ num: c.num }}>{c.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {data.rows.map((r: any[]) => (
+              <tr>
+                {r.map((cell: any, i: number) => (
+                  <td class:list={{ num: data.columns[i]?.num }}>{cell}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+          {data.total && (
+            <tfoot>
+              <tr>
+                {data.total.map((cell: any, i: number) => (
+                  <td class:list={{ num: data.columns[i]?.num }}>{cell}</td>
+                ))}
+              </tr>
+            </tfoot>
+          )}
+        </table>
+      </div>
+    )
+  }
+
+  {note && <p class="d-note">{note}</p>}
+</figure>
+
+<style>
+  .diagram {
+    --d-accent: var(--accent, #1b1b1b);
+    --d-hl: var(--highlight, var(--accent, #1b1b1b));
+    --d-soft: var(--accent-soft, #f3f3f3);
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .d-title {
+    font-size: 13px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+  .d-note {
+    margin: 16px 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  p {
+    margin: 0;
+  }
+
+  /* ---------- Two-sided marketplace ---------- */
+  .mk {
+    --mk-gap: 16px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--mk-gap);
+    align-items: center;
+  }
+  .mk-side {
+    background: var(--d-soft);
+    border-radius: 16px;
+    padding: 28px 32px 32px;
+    box-shadow:
+      0 1px 2px rgb(20 30 80 / 0.04),
+      0 10px 28px -14px rgb(20 30 80 / 0.14);
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .mk-name {
+    font-size: 30px;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--d-accent);
+  }
+  .mk-cols {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 32px;
+    position: relative;
+  }
+  .mk-cols::before {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: color-mix(in srgb, var(--d-accent) 14%, transparent);
+  }
+  .mk-k {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 12px;
+  }
+  .mk-col ul {
+    display: grid;
+    gap: 10px;
+  }
+  .mk-col li {
+    position: relative;
+    padding-left: 16px;
+    font-size: 15px;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .mk-col li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.55em;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--d-hl);
+  }
+  .mk-center {
+    display: flex;
+    align-items: center;
+    gap: var(--mk-gap);
+  }
+  .mk-arrow {
+    color: var(--d-hl);
+    font-size: 22px;
+    line-height: 1;
+  }
+  .mk-hub {
+    width: 128px;
+    height: 128px;
+    border-radius: 50%;
+    background: var(--d-accent);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    box-shadow: 0 12px 28px -12px color-mix(in srgb, var(--d-accent) 60%, transparent);
+  }
+  .mk-mark {
+    width: 44px;
+    height: 44px;
+    display: block;
+  }
+  .mk-hub-name {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1;
+  }
+
+  /* ---------- Positioning map ---------- */
+  .pos-plot {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    margin: 28px 0 0;
+    background:
+      linear-gradient(var(--line), var(--line)) 50% 0 / 1px 100% no-repeat,
+      linear-gradient(var(--line), var(--line)) 0 50% / 100% 1px no-repeat,
+      var(--d-soft);
+  }
+  .pos-axis {
+    display: none;
+  }
+  .pos-l {
+    position: absolute;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding: 10px 12px;
+  }
+  .pos-l-xl {
+    left: 0;
+    top: 50%;
+  }
+  .pos-l-xh {
+    right: 0;
+    top: 50%;
+  }
+  .pos-l-yl {
+    left: 50%;
+    bottom: 0;
+  }
+  .pos-l-yh {
+    left: 50%;
+    top: 0;
+  }
+  .pos-pt {
+    position: absolute;
+    translate: -8px 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+  }
+  .pos-dot {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: var(--d-accent);
+    flex: none;
+  }
+  .pos-name {
+    font-size: 15px;
+  }
+  /* Points on the right keep their label inside the map */
+  .pos-pt.is-flip {
+    flex-direction: row-reverse;
+    translate: calc(-100% + 8px) 8px;
+  }
+  .pos-pt.is-hl.is-flip {
+    translate: calc(-100% + 13px) 13px;
+  }
+  .pos-pt.is-hl .pos-dot {
+    width: 26px;
+    height: 26px;
+    background: var(--d-hl);
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--d-hl) 18%, transparent);
+  }
+  .pos-pt.is-hl {
+    translate: -13px 13px;
+  }
+  .pos-pt.is-hl .pos-name {
+    font-size: 20px;
+    color: var(--d-hl);
+  }
+  .pos-caption {
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+
+  /* ---------- Channel funnel ---------- */
+  .fn {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+  }
+  .fn-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 24px;
+    align-items: center;
+  }
+  .fn-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--w);
+    margin-inline: auto;
+    min-height: 64px;
+    background: color-mix(in srgb, var(--d-accent) calc(100% - var(--i) * 13%), var(--d-soft));
+    color: #fff;
+    font-size: 17px;
+  }
+  .fn-row:last-child .fn-bar {
+    background: var(--d-hl);
+  }
+  .fn-items {
+    color: var(--body);
+  }
+
+  /* ---------- Backward funnel + budget ---------- */
+  .bw {
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .bw-steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .bw-step {
+    position: relative;
+    display: grid;
+    grid-template-columns: 112px minmax(0, 1fr);
+    column-gap: 20px;
+    padding: 14px 0 14px 20px;
+    border-left: 2px solid var(--d-accent);
+  }
+  .bw-step + .bw-step::before {
+    content: "↓";
+    position: absolute;
+    left: -9px;
+    top: -12px;
+    width: 16px;
+    text-align: center;
+    background: var(--bg);
+    color: var(--d-accent);
+    font-size: 14px;
+    line-height: 1;
+  }
+  .bw-value {
+    grid-row: span 2;
+    font-size: 30px;
+    line-height: 1.05;
+    color: var(--d-accent);
+  }
+  .bw-step.is-goal .bw-value,
+  .bw-step.is-money .bw-value {
+    color: var(--d-hl);
+  }
+  .bw-label {
+    font-size: 16px;
+  }
+  .bw-note {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .bw.no-budget {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  @media (min-width: 640px) {
+    .bw.is-h .bw-steps {
+      display: grid;
+      grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    }
+    .bw.is-h .bw-step {
+      grid-template-columns: 1fr;
+      align-content: start;
+      row-gap: 4px;
+      padding: 20px 28px 0 0;
+      border-left: 0;
+      border-top: 2px solid var(--d-accent);
+    }
+    .bw.is-h .bw-value {
+      grid-row: auto;
+      font-size: clamp(26px, 3vw, 40px);
+    }
+    .bw.is-h .bw-step + .bw-step::before {
+      content: "→";
+      left: -14px;
+      top: -12px;
+      width: 28px;
+      font-size: 18px;
+    }
+  }
+
+  .bg {
+    background: var(--d-soft);
+    padding: 24px;
+  }
+  .bg-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 13px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .bg-head strong {
+    font-weight: 400;
+    font-size: 30px;
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  .bg-bar {
+    display: flex;
+    height: 14px;
+    margin: 16px 0 20px;
+    gap: 2px;
+  }
+  .s0 {
+    background: var(--d-accent);
+  }
+  .s1 {
+    background: var(--d-hl);
+  }
+  .s2 {
+    background: color-mix(in srgb, var(--d-accent) 45%, white);
+  }
+  .s3 {
+    background: color-mix(in srgb, var(--ink) 25%, white);
+  }
+  .bg-legend {
+    display: grid;
+    gap: 10px;
+  }
+  .bg-legend li {
+    display: grid;
+    grid-template-columns: 12px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+  }
+  .bg-sw {
+    width: 12px;
+    height: 12px;
+  }
+  .bg-v {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Barrier → answer pairs ---------- */
+  .pr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    column-gap: 32px;
+  }
+  .pr-h {
+    font-size: 12px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    padding-bottom: 12px;
+  }
+  .pr-a,
+  .pr-b {
+    padding: 16px 0;
+    border-top: 1px solid var(--line);
+  }
+  .pr-a {
+    color: var(--body);
+  }
+  .pr-b {
+    display: flex;
+    gap: 12px;
+  }
+  .pr-arrow {
+    color: var(--d-hl);
+  }
+
+  /* ---------- Table ---------- */
+  .tb-wrap {
+    overflow-x: auto;
+  }
+  .tb {
+    width: 100%;
+    min-width: 640px;
+    border-collapse: collapse;
+  }
+  .tb th {
+    font-size: 12px;
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-align: left;
+    padding: 0 16px 12px 0;
+  }
+  .tb td {
+    padding: 14px 16px 14px 0;
+    border-top: 1px solid var(--line);
+    color: var(--body);
+    vertical-align: top;
+  }
+  .tb td:first-child {
+    color: var(--ink);
+  }
+  .tb .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .tb tfoot td {
+    border-top: 2px solid var(--d-accent);
+    color: var(--ink);
+  }
+  .tb tfoot .num {
+    color: var(--d-accent);
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 899px) {
+    .mk {
+      grid-template-columns: 1fr;
+    }
+    .mk-center {
+      justify-content: center;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mk-side {
+      padding: 24px;
+    }
+    .mk-name {
+      font-size: 26px;
+    }
+    .mk-cols {
+      column-gap: 32px;
+    }
+    .mk-arrow {
+      rotate: 90deg;
+    }
+    .pos-plot {
+      aspect-ratio: 4 / 5;
+    }
+    .pos-name {
+      font-size: 13px;
+    }
+    .pos-pt.is-hl .pos-name {
+      font-size: 16px;
+    }
+    .fn-row {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    .fn-bar {
+      width: 100%;
+      min-height: 48px;
+    }
+    .fn-items {
+      font-size: 14px;
+      margin-bottom: 10px;
+    }
+    .bw {
+      grid-template-columns: 1fr;
+    }
+    .bw-step {
+      grid-template-columns: 88px minmax(0, 1fr);
+    }
+    .bw-value {
+      font-size: 24px;
+    }
+    .bw.is-h .bw-step {
+      grid-template-columns: 1fr;
+    }
+    .pr {
+      grid-template-columns: 1fr;
+    }
+    .pr-h:nth-child(2) {
+      display: none;
+    }
+    .pr-a {
+      padding-bottom: 4px;
+    }
+    .pr-b {
+      border-top: 0;
+      padding-top: 0;
+      padding-bottom: 16px;
+    }
+  }
+</style>

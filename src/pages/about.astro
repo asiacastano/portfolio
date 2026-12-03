@@ -1,0 +1,757 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Layout from "../layouts/Layout.astro";
+import EmailPop from "../components/EmailPop.astro";
+import au1 from "../assets/about/australia-brisbane-skyline.jpg";
+import au3 from "../assets/about/australia-sydney-opera-house-seagull.jpg";
+import au5 from "../assets/about/australia-koala.jpg";
+import au6 from "../assets/about/australia-friends-selfie.jpg";
+import id1 from "../assets/about/indonesia-scuba-diving-shipwreck.jpg";
+import id2 from "../assets/about/indonesia-bali-temple-ceremony.jpg";
+import van1 from "../assets/about/van-trip-road-along-river.jpg";
+import van2 from "../assets/about/van-trip-norway-preikestolen.jpg";
+import van3 from "../assets/about/van-trip-england-seven-sisters-cliffs.jpg";
+import van4 from "../assets/about/van-trip-copenhagen-nyhavn.jpg";
+import van5 from "../assets/about/van-trip-italy-polignano-a-mare.jpg";
+import van6 from "../assets/about/van-trip-england-bath-palladian-bridge.jpg";
+import aar1 from "../assets/about/aarhus-university-campus.jpg";
+import aar2 from "../assets/about/aarhus-rooftops-cathedral.jpg";
+import aar3 from "../assets/about/aarhus-river-night-snow.jpg";
+import aar4 from "../assets/about/aarhus-snowy-street-christmas-lights.jpg";
+
+const linkedin = "https://www.linkedin.com/in/asiacastano/";
+const email = "asia.castano@hotmail.com";
+
+const experiences = [
+  {
+    where: "Australia · 7 months",
+    photoNote: "Australia",
+    photos: [
+      { src: au1, alt: "Brisbane skyline seen from the South Bank lagoon" },
+      { src: au3, alt: "A seagull in front of the Sydney Opera House and Harbour Bridge" },
+      { src: au6, alt: "Selfie with friends from around the world" },
+      { src: id1, alt: "Scuba diving next to a shipwreck in Indonesia" },
+      { src: au5, alt: "A koala on a eucalyptus branch" },
+      { src: id2, alt: "Entrance of a Balinese temple during a ceremony" },
+    ] as { src: ImageMetadata; alt: string }[],
+    title: "A gap year down under",
+    text: "After high school, I took a gap year and moved to Australia to study English. What started as a study trip turned into seven months of meeting people from all over the world, making new friends and exploring a completely new country. From exploring Australia to visiting Indonesia, it was my first real opportunity to discover a world beyond Europe.",
+  },
+  {
+    where: "Europe · by van",
+    photoNote: "Van trip across Europe",
+    photos: [
+      { src: van1, alt: "Our van on a winding road next to a river" },
+      { src: van2, alt: "Preikestolen cliff above the Lysefjord in Norway" },
+      { src: van3, alt: "The Seven Sisters chalk cliffs in England" },
+      { src: van4, alt: "Colourful houses and boats in Nyhavn, Copenhagen" },
+      { src: van5, alt: "Polignano a Mare on the cliffs at sunset" },
+      { src: van6, alt: "The Palladian Bridge at Prior Park, Bath" },
+    ] as { src: ImageMetadata; alt: string }[],
+    title: "Little space, flexible plans",
+    text: "Something I've discovered I really enjoy is travelling by van and exploring places I probably wouldn't have visited otherwise. So far, my road trips have taken me across Europe, from the Mediterranean coast to the Scottish Highlands and the Norwegian fjords. Travelling with limited space, few comforts and flexible plans has made me appreciate a simpler way of living and exploring.",
+  },
+  {
+    where: "Denmark · Aarhus University",
+    photoNote: "Aarhus",
+    photos: [
+      { src: aar1, alt: "Aarhus University campus on a sunny day" },
+      { src: aar2, alt: "View over the rooftops of Aarhus and its cathedral" },
+      { src: aar3, alt: "The Aarhus river at night, with a dusting of snow" },
+      { src: aar4, alt: "A snowy street of small houses with Christmas lights in Aarhus" },
+    ] as { src: ImageMetadata; alt: string }[],
+    title: "A semester abroad, at last",
+    text: "During my master's degree, I spent a semester at Aarhus University in Denmark. It was an experience I'd been looking forward to since my original plans to study abroad were put on hold during the pandemic.",
+  },
+];
+
+const hobbies = ["Crafting", "Tennis", "Skiing", "Photography", "Reading", "Video games"];
+
+const background = [
+  {
+    title: "Experience",
+    items: [
+      { years: "2026 – Present", role: "Freelancer", org: "Digital Marketing, UX/UI & Web Design" },
+      { years: "2024 – 2026", role: "Social Media Specialist", org: "BIP" },
+      { years: "2022 – 2024", role: "Vice Head of Marketing & Communications", org: "Junior Enterprise Milano-Bicocca" },
+      { years: "2021 – 2022", role: "Digital Communications Intern", org: "Social Innovation Teams" },
+    ],
+  },
+  {
+    title: "Education",
+    items: [
+      { years: "2022 – 2025", role: "MSc in Theory and Technology of Communication", org: "University of Milano-Bicocca, Italy" },
+      { years: "2023 – 2024", role: "Erasmus Exchange Programme, Digital Innovation", org: "Aarhus University, Denmark" },
+      { years: "2019 – 2022", role: "BSc in Psychosocial Sciences of Communication", org: "University of Milano-Bicocca, Italy" },
+      { years: "2014 – 2018", role: "High School Diploma, Economics and Law Track", org: "Lugano High School, Switzerland" },
+    ],
+  },
+  {
+    title: "Certifications & continuous learning",
+    items: [
+      { years: "In progress", role: "Digital Marketing & E-commerce Professional Certificate", org: "Google" },
+      { years: "", role: "Product Marketing & Go-to-Market Strategy", org: "Stanford University" },
+      { years: "", role: "Digital Transformation", org: "Illinois Institute of Technology" },
+    ],
+  },
+];
+---
+
+<Layout
+  ogType="profile"
+  title="About | Asia Castano"
+  description="Asia Castano, marketing and communications specialist based in Switzerland: experiences, interests, approach to work and background."
+>
+  <article class="about">
+    <!-- ============ Intro ============ -->
+    <section class="intro wrap" aria-labelledby="about-title">
+      <h1 id="about-title" class="intro-title" data-reveal>
+        Hi, I'm Asia, a <em>marketing and communications specialist</em> based in Switzerland.
+      </h1>
+      <p class="intro-text" data-reveal style="--reveal-delay:120ms">
+        I'm naturally curious, enjoy meeting people and rarely find myself with nothing to do. I like learning new things,
+        getting involved in different projects and finding out how things work. I'm also quite hands-on: when something
+        interests me, I usually want to try it for myself.
+      </p>
+    </section>
+
+    <!-- ============ Experiences ============ -->
+    <section class="section wrap" aria-labelledby="exp-title">
+      <header class="section-head" data-reveal>
+        <p class="t-label">Experiences</p>
+        <h2 id="exp-title" class="section-title">A few experiences that shaped me.</h2>
+      </header>
+      <ol class="stories">
+        {
+          experiences.map((e, i) => (
+            <li class="story" data-reveal>
+              <div class="story-photo">
+                {e.photos.length > 0 ? (
+                  <div class="stack" data-stack style={`--n:${e.photos.length}`}>
+                    <button class="stack-cards" type="button" aria-label={`Show the next photo of ${e.photoNote}`}>
+                      {e.photos.map((ph, k) => (
+                        <span class:list={["stack-card", { "is-top": k === 0, "is-under": k > 0 && k < 3, "is-portrait": ph.src.height > ph.src.width }]} style={`--k:${k};--pos:${k}`} data-card>
+                          <Image
+                            src={ph.src}
+                            alt={ph.alt}
+                            widths={[480, 800, 1200]}
+                            sizes="(min-width: 900px) 46vw, 92vw"
+                            loading={k < 2 ? "eager" : "lazy"}
+                          />
+                        </span>
+                      ))}
+                    </button>
+                  </div>
+                ) : (
+                  <div class="photo-placeholder" role="img" aria-label="Photo coming soon">
+                    <span>Photo to add: {e.photoNote}</span>
+                  </div>
+                )}
+              </div>
+              <div class="story-text">
+                <span class="story-num">{String(i + 1).padStart(2, "0")}</span>
+                <p class="story-where">{e.where}</p>
+                <h3 class="story-title">{e.title}</h3>
+                <p>{e.text}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </section>
+
+    <!-- ============ Hobbies ============ -->
+    <section class="band-soft" aria-labelledby="hobbies-title">
+      <div class="wrap row" data-reveal>
+        <h2 id="hobbies-title" class="t-label row-label">Outside work</h2>
+        <div class="row-body prose">
+          <p class="lead">Usually up to something.</p>
+          <p>I have quite a few hobbies, and somehow the list keeps growing.</p>
+          <ul class="chips" aria-label="Hobbies">
+            {hobbies.map((h, i) => <li class="chip" style={`--i:${i}`}>{h}</li>)}
+            <li class="chip chip-new" style={`--i:${hobbies.length}`}>+ something new</li>
+          </ul>
+          <p>
+            I'm always up for trying something new, whether that's a creative activity, a sport or something a little
+            more adventurous. Some hobbies have stuck with me for years, while others come and go.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ Approach ============ -->
+    <section class="section wrap row" aria-labelledby="approach-title" data-reveal>
+      <h2 id="approach-title" class="t-label row-label">How I work</h2>
+      <div class="row-body prose">
+        <p class="lead">How I approach my work.</p>
+        <p>
+          I've always been interested in <strong>how people think, make decisions and interact</strong> with the world
+          around them. That's what initially drew me to communication and marketing, and later to UX design and web
+          development.
+        </p>
+        <p>
+          I enjoy both the <strong>analytical and creative sides</strong> of a project. I like asking questions,
+          understanding why something works or doesn't, and exploring how it could be improved. I also enjoy getting
+          into the practical details and <strong>making things happen</strong>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============ Background: one vertical timeline ============ -->
+    <section class="section wrap row" aria-labelledby="bg-title">
+      <h2 id="bg-title" class="t-label row-label" data-reveal>Background</h2>
+      <div class="row-body">
+        <p class="lead" data-reveal>My background.</p>
+        {
+          background.map((g) => (
+            <section class="tl-group" data-reveal>
+              <h3 class="tl-title">{g.title}</h3>
+              <ol class="timeline">
+                {g.items.map((it) => (
+                  <li class="tl-item">
+                    <span class="tl-years">{it.years}</span>
+                    <span class="tl-dot" aria-hidden="true" />
+                    <span class="tl-content">
+                      <span class="tl-role">{it.role}</span>
+                      <span class="tl-org">{it.org}</span>
+                    </span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- ============ Contact ============ -->
+    <section class="connect" aria-labelledby="connect-title">
+      <div class="wrap" data-reveal>
+        <h2 id="connect-title" class="connect-title">Let's connect.</h2>
+        <p class="connect-text">
+          Whether it's about a project, a professional opportunity or simply a good conversation, I'd be happy to hear from
+          you.
+        </p>
+        <div class="connect-actions">
+          <EmailPop class="connect-btn">Email <span aria-hidden="true">↗</span></EmailPop>
+          <a class="connect-btn is-ghost" href={linkedin} target="_blank" rel="noopener noreferrer">
+            LinkedIn <span aria-hidden="true">↗</span><span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </article>
+</Layout>
+
+<script>
+  // Photo stacks: scrolling over the photos (wheel/trackpad) or clicking
+  // flips to the next one; after the last photo it starts again.
+  document.querySelectorAll<HTMLElement>("[data-stack]").forEach((stack) => {
+    const cards = [...stack.querySelectorAll<HTMLElement>("[data-card]")];
+    const n = cards.length;
+    let top = 0;
+    let locked = false;
+    let acc = 0;
+
+    const render = () => {
+      cards.forEach((c, k) => {
+        const pos = (k - top + n) % n;
+        c.style.setProperty("--pos", String(pos));
+        c.classList.toggle("is-top", pos === 0);
+        c.classList.toggle("is-under", pos > 0 && pos < 3);
+      });
+    };
+
+    const go = (dir: number) => {
+      // the photo leaving the top flies out, then tucks under the pile
+      const leaving = dir > 0 ? cards[top] : null;
+      top = (top + dir + n) % n;
+      if (leaving) {
+        leaving.classList.add("is-leaving");
+        setTimeout(() => leaving.classList.remove("is-leaving"), 380);
+      }
+      render();
+      locked = true;
+      setTimeout(() => (locked = false), 450);
+    };
+
+    stack.querySelector("button")!.addEventListener("click", () => go(1));
+
+    stack.addEventListener(
+      "wheel",
+      (ev) => {
+        const d = Math.abs(ev.deltaY) > Math.abs(ev.deltaX) ? ev.deltaY : ev.deltaX;
+        ev.preventDefault();
+        if (locked) return;
+        acc += d;
+        if (Math.abs(acc) > 40) {
+          go(acc > 0 ? 1 : -1);
+          acc = 0;
+        }
+      },
+      { passive: false },
+    );
+
+    // touch: horizontal swipe flips, vertical swipe scrolls the page
+    let x0 = 0;
+    stack.addEventListener("touchstart", (ev) => (x0 = ev.touches[0].clientX), { passive: true });
+    stack.addEventListener("touchend", (ev) => {
+      const dx = ev.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
+    });
+
+    render();
+  });
+</script>
+
+<style>
+  .about {
+    --side: clamp(16px, 6vw, 112px);
+    --space: clamp(80px, 10vw, 152px);
+    --text-max: 640px;
+    --soft: #f4f4f2;
+  }
+  .wrap {
+    width: min(1200px, 100% - var(--side) * 2);
+    margin-inline: auto;
+  }
+  .section {
+    padding-block: calc(var(--space) / 2);
+  }
+
+  /* ---------- Intro: large type, no image ---------- */
+  .intro {
+    padding-block: clamp(56px, 9vw, 140px) calc(var(--space) / 2);
+  }
+  .intro-title {
+    margin: 0;
+    max-width: 20ch;
+    font-weight: 400;
+    font-size: clamp(36px, 5vw, 72px);
+    line-height: 1.06;
+    letter-spacing: -0.015em;
+    text-wrap: balance;
+  }
+  .intro-title em {
+    font-style: normal;
+    background-image: linear-gradient(var(--soft), var(--soft));
+    background-size: 100% 0.42em;
+    background-position: 0 88%;
+    background-repeat: no-repeat;
+  }
+  .intro-text {
+    margin: clamp(28px, 3.5vw, 48px) 0 0 auto;
+    max-width: 52ch;
+    font-size: 18px;
+    line-height: 1.65;
+    color: var(--body);
+  }
+
+  /* ---------- Section heading ---------- */
+  .section-head {
+    margin-bottom: clamp(40px, 5vw, 72px);
+  }
+  .section-head .t-label {
+    margin: 0 0 12px;
+  }
+  .section-title {
+    margin: 0;
+    font-weight: 400;
+    font-size: clamp(26px, 2.6vw, 36px);
+    line-height: 1.15;
+  }
+
+  /* ---------- Experiences: photo and text, alternating and offset ---------- */
+  .stories {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: clamp(64px, 8vw, 120px);
+  }
+  .story {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 24px;
+    align-items: center;
+  }
+  .story-photo {
+    grid-column: 1 / 7;
+    min-width: 0;
+  }
+  .story-text {
+    grid-column: 8 / 12;
+  }
+  /* every gallery has the same size: 6 of 12 columns */
+  .story:nth-child(even) .story-photo {
+    grid-column: 7 / 13;
+    grid-row: 1;
+  }
+  .story:nth-child(even) .story-text {
+    grid-column: 2 / 6;
+    grid-row: 1;
+  }
+  .story-photo :global(img),
+  .photo-placeholder {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 14px;
+  }
+  .photo-placeholder {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+    border: 1px dashed #c9c9c9;
+    background: #f6f6f6;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+  .story-num {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 16px;
+  }
+  .story-where {
+    margin: 0 0 8px;
+    font-size: 13px;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .story-title {
+    margin: 0 0 14px;
+    font-size: 24px;
+    font-weight: 400;
+    line-height: 1.2;
+  }
+  .story-text p:not(.story-where) {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--body);
+  }
+
+
+  /* ---------- Photo stack ---------- */
+  .stack {
+    position: relative;
+  }
+  .stack-cards {
+    position: relative;
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  .stack-card {
+    position: absolute;
+    inset: 0;
+    z-index: calc(var(--n) - var(--pos, 0));
+    border-radius: 14px;
+    overflow: hidden;
+    background: #eee;
+    opacity: 1;
+    box-shadow: 0 18px 40px -22px rgba(0, 0, 0, 0.45);
+    /* cards underneath peek out, slightly rotated */
+    transform: translate(calc(var(--pos, 0) * 10px), calc(var(--pos, 0) * 8px))
+      rotate(calc((var(--k) - 2) * 1.6deg));
+    transition:
+      transform 700ms var(--ease-out),
+      opacity 500ms var(--ease-out);
+  }
+  .stack-card.is-top {
+    transform: rotate(0deg);
+  }
+  /* Only the top card and the two below it are visible */
+  .stack-card:not(.is-top, .is-under) {
+    opacity: 0;
+  }
+  .stack-card.is-leaving {
+    z-index: calc(var(--n) + 1);
+    transform: translate(-38%, -12%) rotate(-10deg);
+    opacity: 0;
+    transition:
+      transform 380ms var(--ease-out),
+      opacity 380ms ease-in;
+  }
+  /* a vertical photo keeps its shape, centred on the pile */
+  .stack-card.is-portrait {
+    inset: 0 21.875%;
+  }
+  .stack-card :global(img) {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    object-fit: cover;
+    object-position: 50% 35%;
+  }
+
+  /* ---------- Rows ---------- */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  }
+  .row-label {
+    margin: 0;
+    padding-top: 6px;
+    font-weight: 400;
+  }
+  .row-body {
+    max-width: var(--text-max);
+  }
+  .lead {
+    font-size: clamp(20px, 1.6vw, 24px);
+    line-height: 1.3;
+    margin: 0 0 20px;
+    color: var(--ink);
+  }
+  .prose p:not(.lead) {
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--body);
+    margin: 0 0 16px;
+  }
+  .prose strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  /* ---------- Hobbies ---------- */
+  .band-soft {
+    background: #eef5fb;
+    padding-block: calc(var(--space) * 0.7);
+    margin-block: calc(var(--space) / 2);
+  }
+  .chips {
+    list-style: none;
+    margin: 8px 0 28px;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .chip {
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: #fff;
+    border: 1px solid var(--line);
+    font-size: 16px;
+    color: var(--ink);
+    rotate: calc((var(--i) - 3) * 0.9deg);
+    transition:
+      rotate 300ms var(--ease-out),
+      background-color 300ms var(--ease-out),
+      color 300ms var(--ease-out);
+  }
+  .chip:nth-child(even) {
+    rotate: calc((3 - var(--i)) * 0.7deg);
+  }
+  .chip:hover {
+    rotate: 0deg;
+    background: var(--ink);
+    color: #fff;
+  }
+  .chip-new {
+    background: transparent;
+    border-style: dashed;
+    border-color: #c9c9c9;
+    color: var(--muted);
+  }
+
+  /* ---------- Background: vertical timeline ---------- */
+  .tl-group + .tl-group {
+    margin-top: 48px;
+  }
+  .tl-title {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .tl-item {
+    display: grid;
+    grid-template-columns: 112px 16px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+    position: relative;
+    padding: 14px 0;
+  }
+  /* The line runs through the dots */
+  .tl-item::before {
+    content: "";
+    position: absolute;
+    left: calc(112px + 16px + 7px);
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--line);
+  }
+  .tl-item:first-child::before {
+    top: 22px;
+  }
+  .tl-item:last-child::before {
+    bottom: calc(100% - 22px);
+  }
+  .tl-years {
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .tl-dot {
+    position: relative;
+    z-index: 1;
+    width: 9px;
+    height: 9px;
+    margin: 6px 0 0 3px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1.5px solid var(--ink);
+  }
+  .tl-content {
+    display: grid;
+    gap: 2px;
+  }
+  .tl-role {
+    font-size: 17px;
+    font-weight: 500;
+    line-height: 1.4;
+  }
+  .tl-org {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--body);
+  }
+
+  /* ---------- Contact ---------- */
+  .connect {
+    --connect-bg: #2f6fd6;
+    background: var(--connect-bg);
+    color: #fff;
+    padding-block: calc(var(--space) * 0.8);
+    margin-top: calc(var(--space) / 2);
+  }
+  .connect-title {
+    margin: 0 0 16px;
+    font-weight: 400;
+    font-size: clamp(40px, 5vw, 72px);
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: #fff;
+  }
+  .connect-text {
+    margin: 0 0 32px;
+    max-width: 48ch;
+    font-size: 18px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.88);
+  }
+  .connect-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .connect :global(.connect-btn) {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 14px 26px;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--connect-bg);
+    border: 1.5px solid #fff;
+    font-size: 16px;
+    font-weight: 500;
+    transition:
+      transform 300ms var(--ease-out),
+      background-color 300ms var(--ease-out),
+      color 300ms var(--ease-out);
+  }
+  .connect-btn.is-ghost {
+    font: inherit;
+    font-size: 16px;
+    font-weight: 500;
+    cursor: pointer;
+    background: transparent;
+    color: #fff;
+    border-color: rgba(255, 255, 255, 0.7);
+  }
+  .connect :global(.connect-btn:hover) {
+    transform: translateY(-2px);
+  }
+  .connect-btn.is-ghost:hover {
+    background: #fff;
+    color: var(--connect-bg);
+  }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 899px) {
+    .row {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .intro-text {
+      margin-left: 0;
+      font-size: 16px;
+    }
+    .story {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .story-photo,
+    .story-text,
+    .story:nth-child(even) .story-photo,
+    .story:nth-child(even) .story-text {
+      grid-column: 1;
+      grid-row: auto;
+    }
+    .story-text p:not(.story-where),
+    .prose p:not(.lead),
+    .connect-text {
+      font-size: 16px;
+    }
+    .tl-item {
+      grid-template-columns: 16px minmax(0, 1fr);
+      gap: 12px;
+    }
+    .tl-item::before {
+      left: 7px;
+    }
+    .tl-years {
+      grid-column: 2;
+      grid-row: 1;
+      text-align: left;
+      font-size: 13px;
+    }
+    .tl-dot {
+      grid-column: 1;
+      grid-row: 1 / 3;
+    }
+    .tl-content {
+      grid-column: 2;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .chip,
+    .chip:nth-child(even) {
+      rotate: 0deg;
+    }
+  }
+</style>

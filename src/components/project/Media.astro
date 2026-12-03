@@ -1,0 +1,284 @@
+---
+import { Image } from "astro:assets";
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  src?: ImageMetadata;
+  alt?: string;
+  note?: string;
+  video?: string;
+  youtube?: string;
+  embed?: string;
+  embedRatio?: string;
+  embedCrop?: string;
+  shadow?: boolean;
+  sizes?: string;
+  ratio?: string; // used only for the placeholder
+  eager?: boolean;
+  quality?: number;
+  class?: string;
+}
+
+const {
+  src,
+  alt = "",
+  note,
+  video,
+  youtube,
+  embed,
+  embedRatio = "504 / 399",
+  embedCrop,
+  shadow = false,
+  sizes = "(min-width: 900px) 96vw, 100vw",
+  ratio = "16 / 10",
+  eager = false,
+  quality,
+  class: cls,
+} = Astro.props;
+
+// Embeds can be cropped to show only part of the player (e.g. a vertical video
+// letterboxed in a landscape player): the iframe is widened and centred.
+const toRatio = (r: string) => {
+  const [a, b] = r.split("/").map((n) => parseFloat(n));
+  return b ? a / b : a;
+};
+const embedScale = embed && embedCrop ? toRatio(embedRatio) / toRatio(embedCrop) : 1;
+const embedStyle =
+  embedScale > 1 ? `width:${embedScale * 100}%;left:${((1 - embedScale) / 2) * 100}%;right:auto;` : undefined;
+---
+
+{
+  embed ? (
+    <div class:list={["media", "embed", cls]} style={`aspect-ratio:${embedCrop ?? embedRatio}`}>
+      <iframe src={embed} title={alt || "Embedded post"} loading="lazy" allowfullscreen style={embedStyle} />
+    </div>
+  ) : youtube ? (
+    <div class:list={["media", "yt", cls]} data-yt={youtube}>
+      <div class="yt-frame" />
+      <button class="yt-toggle" type="button" aria-label="Play video" data-state="paused" />
+    </div>
+  ) : src && video ? (
+    <video
+      class:list={["media", cls]}
+      src={video}
+      autoplay
+      muted
+      loop
+      playsinline
+      preload="metadata"
+      poster={src.src}
+      aria-label={alt}
+      data-autopause
+    />
+  ) : src ? (
+    <Image
+      class:list={["media", { "has-shadow": shadow }, cls]}
+      src={src}
+      alt={alt}
+      widths={[640, 960, 1400, 2000]}
+      sizes={sizes}
+      quality={quality}
+      loading={eager ? "eager" : "lazy"}
+      fetchpriority={eager ? "high" : "auto"}
+    />
+  ) : (
+    <div class:list={["media", "placeholder", cls]} style={`aspect-ratio:${ratio}`} role="img" aria-label="Image coming soon">
+      <span>Image to add{note ? `: ${note}` : ""}</span>
+    </div>
+  )
+}
+
+<script>
+  // YouTube videos: muted, looped, without controls. The player is prepared
+  // before the section comes into view, starts playing when at least 40% of it
+  // is visible, and pauses when it leaves the screen. A click toggles pause.
+  const players = document.querySelectorAll<HTMLElement>(".yt[data-yt]");
+  if (players.length) {
+    const w = window as any;
+    let api: Promise<void> | undefined;
+    const loadApi = () =>
+      (api ??= new Promise<void>((resolve) => {
+        if (w.YT?.Player) return resolve();
+        w.onYouTubeIframeAPIReady = () => resolve();
+        const tag = document.createElement("script");
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.head.append(tag);
+      }));
+
+    const setup = async (el: HTMLElement) => {
+      await loadApi();
+      const id = el.dataset.yt!;
+      const btn = el.querySelector<HTMLButtonElement>(".yt-toggle")!;
+      let ready = false;
+      let inView = false;
+      let pausedByUser = false;
+
+      const setState = (playing: boolean) => {
+        btn.dataset.state = playing ? "playing" : "paused";
+        btn.setAttribute("aria-label", playing ? "Pause video" : "Play video");
+        if (playing) el.classList.add("is-playing");
+      };
+
+      const player = new w.YT.Player(el.querySelector(".yt-frame"), {
+        videoId: id,
+        host: "https://www.youtube-nocookie.com",
+        playerVars: {
+          autoplay: 0,
+          mute: 1,
+          controls: 0,
+          loop: 1,
+          playlist: id,
+          rel: 0,
+          playsinline: 1,
+          disablekb: 1,
+          fs: 0,
+          iv_load_policy: 3,
+          modestbranding: 1,
+        },
+        events: {
+          onReady: (e: any) => {
+            ready = true;
+            e.target.mute();
+            if (inView) e.target.playVideo();
+          },
+          onStateChange: (e: any) => {
+            if (e.data === w.YT.PlayerState.PLAYING) setState(true);
+            if (e.data === w.YT.PlayerState.PAUSED) setState(false);
+            if (e.data === w.YT.PlayerState.ENDED) e.target.playVideo();
+          },
+        },
+      });
+
+      new IntersectionObserver(
+        ([entry]) => {
+          inView = entry.isIntersecting;
+          if (!ready) return;
+          if (inView && !pausedByUser) player.playVideo();
+          if (!inView) player.pauseVideo();
+        },
+        { threshold: 0.4 },
+      ).observe(el);
+
+      el.addEventListener("click", () => {
+        if (!ready) return;
+        if (player.getPlayerState() === w.YT.PlayerState.PLAYING) {
+          pausedByUser = true;
+          player.pauseVideo();
+        } else {
+          pausedByUser = false;
+          player.playVideo();
+        }
+      });
+    };
+
+    // Prepare the player well before the section is reached
+    const near = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((e) => {
+          if (!e.isIntersecting) return;
+          near.unobserve(e.target);
+          setup(e.target as HTMLElement);
+        }),
+      { rootMargin: "800px 0px" },
+    );
+    players.forEach((el) => near.observe(el));
+  }
+</script>
+
+<style>
+  .embed {
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+  }
+  .embed iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .yt {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: #111;
+    cursor: pointer;
+  }
+  .yt :global(iframe),
+  .yt-frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+  /* The player appears once the video is actually playing */
+  .yt.is-playing :global(iframe) {
+    opacity: 1;
+  }
+  .yt-toggle {
+    position: absolute;
+    right: 12px;
+    bottom: 12px;
+    z-index: 2;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    font-size: 12px;
+    line-height: 1;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  /* The button shows only on hover, when focused, or while paused */
+  .yt:hover .yt-toggle,
+  .yt-toggle:focus-visible,
+  .yt.is-playing .yt-toggle[data-state="paused"] {
+    opacity: 1;
+  }
+  .yt-toggle::before {
+    content: "❚❚";
+    letter-spacing: -2px;
+  }
+  .yt-toggle[data-state="paused"]::before {
+    content: "▶";
+    letter-spacing: 0;
+    margin-left: 2px;
+  }
+  .yt-toggle:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 2px;
+  }
+  .media {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  /* Follows the outline of cut-out images, so phones lift off the page */
+  .has-shadow {
+    filter:
+      drop-shadow(0 0 1px rgba(10, 20, 40, 0.22))
+      drop-shadow(0 6px 12px rgba(10, 20, 40, 0.14))
+      drop-shadow(0 28px 48px rgba(10, 20, 40, 0.22));
+  }
+  .placeholder {
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    box-sizing: border-box;
+    border: 1px dashed #c9c9c9;
+    background: #f6f6f6;
+    color: var(--muted);
+    font-size: 13px;
+    text-align: center;
+  }
+</style>

@@ -1,0 +1,423 @@
+---
+import { Image } from "astro:assets";
+import avatar from "../assets/asia-castano.jpg";
+
+interface Props {
+  overlay?: boolean;
+  accent?: boolean;
+}
+const { overlay = false, accent = false } = Astro.props;
+
+const path = Astro.url.pathname;
+const isAbout = path.startsWith("/about");
+
+const email = "asia.castano@hotmail.com";
+const linkedin = "https://www.linkedin.com/in/asiacastano/";
+---
+
+<header class:list={["site-header", { "is-overlay": overlay, "is-accent": accent }]}>
+  <a href="/" class="identity" aria-label="Asia Castano, home">
+    <Image src={avatar} alt="" width={40} height={40} densities={[1, 2]} class="avatar" loading="eager" />
+    <span class="name">Asia Castano</span>
+  </a>
+
+  <nav class="nav" aria-label="Main">
+    <a href="/about" class="u-link" aria-current={isAbout ? "page" : undefined}>About</a>
+    <div class="contact">
+      <button class="contact-btn u-link" type="button" aria-expanded="false" aria-controls="contact-pop">Contact</button>
+      <div id="contact-pop" class="contact-pop" hidden>
+        <p class="pop-label">Email</p>
+        <p class="pop-email">{email}</p>
+        <div class="pop-actions">
+          <button class="pop-btn is-primary" type="button" data-copy-email={email}>
+            <span class="copy-idle">Copy</span><span class="copy-done">Copied ✓</span>
+          </button>
+          <a class="pop-btn" href={`mailto:${email}`}>Open mail ↗</a>
+        </div>
+      </div>
+    </div>
+    <a href={linkedin} target="_blank" rel="noopener noreferrer" class="li" aria-label="LinkedIn (opens in a new tab)">
+      <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
+        <rect width="16" height="16" rx="2" fill="currentColor"></rect>
+        <path fill="#fff" d="M3.6 6.2h1.9V12H3.6zM4.55 3.3a1.1 1.1 0 1 1 0 2.2 1.1 1.1 0 0 1 0-2.2M6.7 6.2h1.8V7c.25-.48.87-.98 1.8-.98 1.92 0 2.28 1.26 2.28 2.9V12h-1.9V9.3c0-.65-.01-1.48-.9-1.48-.9 0-1.04.7-1.04 1.43V12H6.7z"></path>
+      </svg>
+    </a>
+  </nav>
+
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" aria-label="Menu">
+    <span class="burger" aria-hidden="true"><span></span><span></span><span></span></span>
+  </button>
+
+  <div id="mobile-menu" class="mobile-menu" hidden>
+    <a href="/about" aria-current={isAbout ? "page" : undefined}>About</a>
+    <div class="m-contact">
+      <button class="m-contact-btn" type="button" aria-expanded="false" aria-controls="m-contact-box">Contact</button>
+      <div id="m-contact-box" class="m-contact-box" hidden>
+        <span class="m-email">{email}</span>
+        <div class="pop-actions">
+          <button class="pop-btn is-primary" type="button" data-copy-email={email}>
+            <span class="copy-idle">Copy</span><span class="copy-done">Copied ✓</span>
+          </button>
+          <a class="pop-btn" href={`mailto:${email}`}>Open mail ↗</a>
+        </div>
+      </div>
+    </div>
+    <a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px var(--gutter);
+    min-height: var(--header-h);
+    box-sizing: border-box;
+    background: var(--bg);
+  }
+
+  /* Home desktop: the header floats above the ring */
+  @media (min-width: 900px) {
+    .site-header.is-overlay {
+      position: fixed;
+      inset: 0 0 auto 0;
+      background: transparent;
+      pointer-events: none;
+    }
+    .site-header.is-overlay > * {
+      pointer-events: auto;
+    }
+  }
+
+  /* Project pages: the header shares the colour of the opening block */
+  .site-header.is-accent {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .site-header.is-accent .li {
+    color: inherit;
+  }
+  .site-header.is-accent .li path {
+    fill: var(--accent);
+  }
+  .site-header.is-accent .mobile-menu {
+    background: var(--accent);
+  }
+  .site-header.is-accent .menu-btn {
+    color: inherit;
+  }
+
+  .identity {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 16px;
+    line-height: 1.25;
+  }
+  .avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex: none;
+    background: #eee;
+  }
+  .name {
+    font-weight: 500;
+  }
+
+  .nav {
+    display: flex;
+    align-items: center;
+    gap: 26px;
+    padding-right: 24px;
+    font-size: 15px;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+  .li {
+    color: var(--link);
+    display: inline-flex;
+    transition: opacity 200ms;
+  }
+  .li:hover {
+    opacity: 0.7;
+  }
+
+  /* ---------- Contact popover ---------- */
+  .contact {
+    position: relative;
+  }
+  .contact-btn {
+    background-color: transparent;
+    border: 0;
+    padding: 0 0 1px;
+    font: inherit;
+    text-transform: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  .contact-btn[aria-expanded="true"] {
+    background-size: 100% 1px;
+  }
+  .contact-pop {
+    position: absolute;
+    top: calc(100% + 14px);
+    right: -12px;
+    width: max-content;
+    padding: 18px 20px 20px;
+    border-radius: 14px;
+    background: #fff;
+    color: var(--ink);
+    border: 1px solid var(--line);
+    box-shadow: 0 24px 48px -24px rgba(0, 0, 0, 0.35);
+    text-transform: none;
+    letter-spacing: normal;
+    animation: pop-in 220ms var(--ease-out);
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  .pop-label {
+    margin: 0 0 4px;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .pop-email {
+    margin: 0 0 16px;
+    font-size: 17px;
+    font-weight: 500;
+  }
+  .pop-actions {
+    display: flex;
+    gap: 8px;
+  }
+  .pop-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 9px 16px;
+    border-radius: 999px;
+    border: 1px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+    text-transform: none;
+    letter-spacing: normal;
+    cursor: pointer;
+    transition:
+      background-color 200ms var(--ease-out),
+      color 200ms var(--ease-out);
+  }
+  .pop-btn.is-primary,
+  .pop-btn:hover {
+    background: var(--ink);
+    color: #fff;
+  }
+  .pop-btn.is-primary:hover {
+    opacity: 0.85;
+  }
+  .m-contact {
+    display: none;
+  }
+
+  .menu-btn,
+  .mobile-menu {
+    display: none;
+  }
+
+  @media (max-width: 899px) {
+    .nav {
+      display: none;
+    }
+    .menu-btn {
+      display: block;
+      background: none;
+      border: 0;
+      padding: 10px 0 10px 12px;
+      font: inherit;
+      font-size: 15px;
+      text-transform: uppercase;
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .burger {
+      position: relative;
+      display: block;
+      width: 24px;
+      height: 16px;
+    }
+    .burger span {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 1.75px;
+      border-radius: 2px;
+      background: currentColor;
+      transition:
+        transform 300ms var(--ease-out),
+        opacity 200ms var(--ease-out),
+        top 300ms var(--ease-out);
+    }
+    .burger span:nth-child(1) {
+      top: 0;
+    }
+    .burger span:nth-child(2) {
+      top: 7px;
+    }
+    .burger span:nth-child(3) {
+      top: 14px;
+    }
+    /* open: the lines turn into an X */
+    .menu-btn[aria-expanded="true"] .burger span:nth-child(1) {
+      top: 7px;
+      transform: rotate(45deg);
+    }
+    .menu-btn[aria-expanded="true"] .burger span:nth-child(2) {
+      opacity: 0;
+    }
+    .menu-btn[aria-expanded="true"] .burger span:nth-child(3) {
+      top: 7px;
+      transform: rotate(-45deg);
+    }
+    .mobile-menu {
+      position: fixed;
+      inset: var(--header-h) 0 0 0;
+      background: var(--bg);
+      flex-direction: column;
+      gap: 8px;
+      padding: 24px var(--gutter);
+      font-size: 32px;
+      line-height: 1.2;
+    }
+    .mobile-menu:not([hidden]) {
+      display: flex;
+    }
+    .m-contact {
+      display: grid;
+      justify-items: start;
+    }
+    .m-contact-btn {
+      padding: 0;
+      border: 0;
+      background: none;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
+    .m-contact-box {
+      display: grid;
+      gap: 12px;
+      justify-items: start;
+      margin: 10px 0 8px;
+      padding: 16px 18px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      animation: m-in 220ms var(--ease-out);
+    }
+    .m-contact-box[hidden] {
+      display: none;
+    }
+    @keyframes m-in {
+      from {
+        opacity: 0;
+        transform: translateY(-6px);
+      }
+    }
+    .m-email {
+      font-size: 17px;
+    }
+    .site-header.is-accent .pop-btn {
+      border-color: currentColor;
+      color: inherit;
+    }
+    .mobile-menu a[aria-current="page"] {
+      color: var(--muted);
+    }
+    :global(body.menu-open) {
+      overflow: hidden;
+    }
+  }
+</style>
+
+<script>
+  // Contact popover (desktop)
+  const cBtn = document.querySelector<HTMLButtonElement>(".contact-btn");
+  const pop = document.getElementById("contact-pop");
+  if (cBtn && pop) {
+    const setPop = (open: boolean) => {
+      cBtn.setAttribute("aria-expanded", String(open));
+      pop.hidden = !open;
+    };
+    cBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      setPop(pop.hidden);
+    });
+    document.addEventListener("click", (e) => {
+      if (!pop.hidden && !pop.contains(e.target as Node)) setPop(false);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !pop.hidden) {
+        setPop(false);
+        cBtn.focus();
+      }
+    });
+  }
+
+  // Copy email to the clipboard
+  document.querySelectorAll<HTMLButtonElement>("[data-copy-email]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      const text = b.dataset.copyEmail!;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const t = document.createElement("textarea");
+        t.value = text;
+        document.body.append(t);
+        t.select();
+        document.execCommand("copy");
+        t.remove();
+      }
+      b.classList.add("is-copied");
+      setTimeout(() => b.classList.remove("is-copied"), 1800);
+    });
+  });
+
+  // Mobile menu: Contact opens the email box
+  const mBtn = document.querySelector<HTMLButtonElement>(".m-contact-btn");
+  const mBox = document.getElementById("m-contact-box");
+  mBtn?.addEventListener("click", () => {
+    const open = mBox!.hidden;
+    mBox!.hidden = !open;
+    mBtn.setAttribute("aria-expanded", String(open));
+  });
+
+  const btn = document.querySelector<HTMLButtonElement>(".menu-btn");
+  const menu = document.getElementById("mobile-menu");
+  if (btn && menu) {
+    const set = (open: boolean) => {
+      btn.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+      document.body.classList.toggle("menu-open", open);
+    };
+    btn.addEventListener("click", () => set(menu.hidden));
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) {
+        set(false);
+        btn.focus();
+      }
+    });
+  }
+</script>

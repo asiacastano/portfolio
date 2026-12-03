@@ -1,6 +1,5 @@
 ---
 import Layout from "../layouts/Layout.astro";
-import Footer from "../components/Footer.astro";
 import { projects } from "../data/projects.js";
 
 
@@ -16,7 +15,6 @@ const filters = [
   title="Projects – Asia Castano"
   description="Explore a selection of projects where design meets code and strategy to create meaningful digital experiences."
   canonical="https://asiacastano.com/project/"
-  navVariant="dark"
 >
   <section class= "reveal-section mx-auto max-w-7xl px-6 pb-12 pt-28 md:px-12 md:pb-16 md:pt-36">
     <div class="grid gap-10 md:grid-cols-[1.2fr_0.8fr] md:items-end">
@@ -110,7 +108,6 @@ const filters = [
     </div>
   </section>
 
-  <Footer />
 
   <script>
   const buttons = document.querySelectorAll("[data-filter-button]");

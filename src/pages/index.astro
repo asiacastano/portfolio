@@ -1,501 +1,836 @@
 ---
+import { getCollection } from "astro:content";
+import { Image } from "astro:assets";
 import Layout from "../layouts/Layout.astro";
-import Footer from "../components/Footer.astro";
 
+const projects = (await getCollection("projects", ({ data }) => !data.draft)).sort(
+  (a, b) => a.data.order - b.data.order,
+);
 
+// Desktop orbit: repeat the set so the circle closes.
+// Only the first set is exposed to keyboard and screen readers, and on mobile
+// only the first set is shown as a normal scrolling list.
+const REPEAT = Math.max(3, Math.ceil(16 / Math.max(projects.length, 1)));
+const orbit = Array.from({ length: REPEAT }, (_, r) =>
+  projects.map((p, i) => ({ p, i, copy: r > 0 })),
+).flat();
 
+const first = projects[0]?.data;
 
+const person = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  name: "Asia Castano",
+  jobTitle: "Marketing & Communications Specialist",
+  url: "https://asiacastano.com/",
+  email: "mailto:asia.castano@hotmail.com",
+  image: "https://asiacastano.com/og-image.png",
+  address: { "@type": "PostalAddress", addressCountry: "CH" },
+  sameAs: ["https://www.linkedin.com/in/asiacastano/"],
+  alumniOf: [{ "@type": "CollegeOrUniversity", name: "University of Milano-Bicocca" }],
+};
 
-const contributionItems = [
-  {
-  number: "01",
-  title: "Digital marketing",
-  preview: "Shaping how products and brands communicate in digital environments.",
-  details: [
-  "Defining content strategy and editorial direction",
-  "Creating content across social media and digital channels",
-  "Writing clear and effective website and landing page copy",
-  "Optimizing content for search and visibility (SEO)",
-  "Structuring and managing paid campaigns",
-  "Designing email communication and automation flows",
-],
-  color: "text-[#7f97b2]",
-},
-  {
-    number: "02",
-    title: "UX/UI design",
-    preview: "Designing intuitive digital experiences that make information easy to navigate.",
-   details: [
-  "User and market research to frame problems and opportunities",
-  "Structuring experiences through information architecture and flows",
-  "Exploring solutions with wireframes and prototypes",
-  "Designing clear and consistent visual systems",
-  "Testing and refining through usability evaluation",
-  "Building accessible, user-centered interfaces (WCAG principles)",
-],
-    color: "text-[#7f97b2]",
-  },
-  {
-    number: "03",
-    title: "Web development",
-    preview: "Turning ideas and designs into functional digital experiences.",
-    details: [
-  "Turning design into functional front-end code",
-  "Building responsive websites",
-  "Working with CMS platforms to manage content and structure",
-  "Creating reusable components and scalable layouts",
-  "Improving performance and usability",
-  "Using AI and vibe coding to accelerate development workflows",
-],
-    color: "text-[#7f97b2]",
-  },
-];
-
-
-const projects = [
-  {
-    title: "Brio",
-    image: "/images/brio8.png",
-    href: "/projects/brio",
-    tags: ["UX/UI Design", "User Research"],
-    height: "large",
-  },
-  {
-    title: "My Bookcase",
-    image: "/images/mybookcase1.png",
-    href: "/projects/mybookcase",
-    tags: ["Web Development", "Vibe Coding", "AI"],
-    height: "small",
-  },
-  {
-    title: "Wise Hands",
-    image: "/images/wisehands7.png",
-    href: "/projects/wisehands",
-    tags: ["UX/UI Design", "User Research"],
-    height: "small",
-  },
-  {
-    title: "Noisy - Creative Agency",
-    image: "/images/noisy1.png",
-    href: "/projects/noisy",
-    tags: ["Front-end Development"],
-    height: "large",
-  },
-];
-
-
-const tools = [
-  {
-    title: "AI <span class='font-hand normal-case'>&</span> Emerging Tools",
-    text: "I explore how new technologies influence the way we design and build products, focusing on their impact on workflows, decision-making and user experience.",
-  },
-  {
-    title: "Video",
-    text: "Video is becoming one of the most powerful ways to communicate. I explore it as a language - where timing, rhythm and editing are not just aesthetic choices, but tools to guide attention and meaning.",
-  },
-  {
-    title: "Photography",
-    text: "Photography is where I train my eye. It’s about learning to notice what others might overlook — composition, light, balance — and bringing that awareness into design.",
-  },
-  {
-    title: "Drone <span class='font-hand normal-case'>&</span> Aerial Video",
-    text: "Seeing things from above offers a completely different perspective. Through aerial photography and video, I explore scale, composition and new ways of looking at familiar environments.",
-  },
-];
+// Mobile wheel: projects repeated around a large circle at the bottom of the screen
+const WHEEL_REPEAT = Math.ceil(14 / Math.max(projects.length, 1));
+const wheel = Array.from({ length: WHEEL_REPEAT }, () => projects).flat();
+const wheelStep = 360 / Math.max(wheel.length, 1);
 ---
 
-
-  
-  
-  <Layout
-  title="Asia Castano – Portfolio"
-  description="UX/UI designer, front-end developer and digital marketer. I design digital products combining design, code and strategy to create effective user experiences."
-  canonical="https://asiacastano.com/"
+<Layout
+  title="Asia Castano · Marketing & Communications Specialist"
+  description="Marketing and communications specialist based in Switzerland, combining communication with UX/UI design and web development."
+  overlayHeader
+  footer={false}
 >
-  <!-- HERO -->
-  <section class="relative min-h-screen overflow-hidden">
-  <div class="absolute inset-0">
-    <img
-      src="/images/hero.png"
-      alt="Portrait background"
-      class="h-full w-full object-cover"
-      loading="eager"
-      decoding="async"
-    />
-  </div>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(person)} />
+  <div class="home">
+    <section class="intro" aria-labelledby="intro-title">
+      <h1 id="intro-title" class="t-display">
+        Marketing &amp; Communications<br class="br-desktop" /> Specialist based in Switzerland.
+      </h1>
+      <p class="t-lead intro-lead">
+        I combine marketing and communications with skills in UX/UI design and web development,
+        bringing different perspectives to digital projects.
+      </p>
+    </section>
 
-  <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(7,36,63,0.58)_0%,rgba(9,49,82,0.38)_38%,rgba(102,142,170,0.18)_68%,rgba(210,227,235,0.08)_100%)]"></div>
-  <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(0,0,0,0.14)_0%,rgba(0,0,0,0.10)_35%,rgba(0,0,0,0.22)_100%)]"></div>
+    <div class="orbit-anchor" aria-hidden="true"></div>
 
-  <div class="relative z-10 mx-auto flex min-h-screen max-w-7xl items-end px-6 pb-12 pt-28 md:px-12 md:pb-20 md:pt-32">
-      <div class="grid w-full gap-10 md:grid-cols-[1.05fr_0.95fr] md:items-end">
-        <div>
-          <h1 class="font-title animate-fade-up max-w-[520px] text-[48px] leading-[0.92] tracking-[0.02em] text-white md:text-[85px]">
-            COMBINING DIGITAL
-            <br />
-            STRATEGY, DESIGN
-            <br />
-            <span class="font-hand text-[1.05em] align-middle">&</span>
-            DEVELOPMENT
-          </h1>
-        </div>
-
-        <div class="max-w-[420px] md:ml-auto md:pb-6">
-          <p class="animate-fade-up animate-delay-1 text-base leading-[1.25] text-white/95 md:text-[1.15rem]">
-            Three worlds that constantly rely on each other. Strategy gives direction,
-            design shapes the experience, and development brings it to life.
-          </p>
-
-          <p class="animate-fade-up animate-delay-2 mt-5 text-[28px] leading-none text-white md:mt-6 md:text-[35px]">
-            <span class="font-title align-middle tracking-[0.02em]">
-              EXPLORING THE
-            </span>
-            <span class="font-hand ml-2 inline-block align-middle normal-case text-[0.95em]">
-              whole picture.
-            </span>
-          </p>
-
+    <section class="orbit" id="work" aria-label="Selected work">
+      {
+        orbit.map(({ p, i, copy }) => (
           <a
-  href="/projects"
-  class="group animate-fade-up animate-delay-3 mt-6 inline-flex items-center justify-center rounded-full border border-white/30 bg-white/12 px-7 py-3 text-[1rem] font-medium text-white backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.16)] transition duration-300 hover:-translate-y-0.5 hover:bg-white/18 hover:shadow-[0_12px_30px_rgba(0,0,0,0.2)] md:mt-7 md:min-w-[170px] md:px-8 md:py-3.5 md:text-[1.05rem]"
->
-  <span>My projects</span>
-  <span class="ml-2 transition-transform duration-300 group-hover:translate-x-1">
-    →
-  </span>
-</a>
-        </div>
+            href={`/projects/${p.id}/`}
+            class:list={["orbit-card", { "is-copy": copy }]}
+            style={`--ratio:${p.data.coverRatio}; --tilt:${p.data.coverTilt}deg;`}
+            data-title={p.data.title}
+            data-category={p.data.category}
+            data-index={i}
+            aria-hidden={copy ? "true" : undefined}
+            tabindex={copy ? -1 : undefined}
+            data-reveal={copy ? undefined : ""}
+          >
+            <span class="orbit-card-inner">
+              <Image
+                src={p.data.cover}
+                alt={copy ? "" : p.data.coverAlt}
+                widths={[400, 640, 900]}
+                sizes="(min-width: 900px) 360px, calc(100vw - 32px)"
+                loading={copy || i > 1 ? "lazy" : "eager"}
+                decoding="async"
+                class="orbit-img"
+                draggable="false"
+              />
+            </span>
+            <span class="caption">
+              <span class="caption-num">{String(i + 1).padStart(2, "0")}</span>
+              <span class="caption-title">{p.data.title}</span>
+              <span class="caption-cat">{p.data.category}</span>
+            </span>
+          </a>
+        ))
+      }
+    </section>
+
+    <aside class="label" aria-hidden="true">
+      <span class="label-rule"></span>
+      <span class="label-title">{first?.title}</span>
+      <span class="label-cat">{first?.category}</span>
+    </aside>
+
+    <div class="wheel" aria-hidden="true" style={`--step:${wheelStep}deg`}>
+      <p class="wheel-caption">
+        <span class="wheel-title">{first?.title}</span>
+        <span class="wheel-cat">{first?.category.split(/,\s*/).join("\n")}</span>
+      </p>
+      <div class="wheel-ring">
+        {
+          wheel.map((p, k) => (
+            <a
+              class="wheel-item"
+              href={`/projects/${p.id}/`}
+              tabindex="-1"
+              style={`--k:${k}`}
+              draggable="false"
+              data-title={p.data.title}
+              data-category={p.data.category}
+            >
+              <Image
+                src={p.data.cover}
+                alt=""
+                widths={[400, 640]}
+                sizes="50vw"
+                loading={k < 3 ? "eager" : "lazy"}
+                decoding="async"
+                draggable="false"
+              />
+            </a>
+          ))
+        }
       </div>
     </div>
-  </section>
-
-  <!-- PATH -->
-  <section class= "reveal-section mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
-    <div class="grid gap-14 md:grid-cols-[0.95fr_1.05fr] md:gap-24 lg:gap-32">
-      <div> 
-        <h2 class="font-title text-[40px] leading-[0.92] tracking-[0.02em] md:text-[65px]">
-          MY PATH INTO THE
-          <span class="font-hand normal-case text-[1.05em]">digital world</span>
-          <br />
-          HAS NEVER FOLLOWED
-          <br />
-          A SINGLE DIRECTION
-        </h2>
-      </div>
-
-      <div class="max-w-[640px] space-y-6 text-sm leading-7 text-[#3c3c3c] md:text-lg md:leading-8">
-        <p>
-          My background sits between <strong>digital marketing</strong>,
-          <strong>UX/UI design</strong> and <strong>web development</strong>,
-          different disciplines, but closely connected when it comes to building
-          <strong>meaningful digital experiences</strong>.
-        </p>
-
-        <p>
-          Working across these areas allows me to approach
-          <strong>digital products</strong> from multiple perspectives:
-          the idea behind them, the experience they create for users,
-          the <strong>technical structure</strong> that makes them work,
-          and the <strong>strategy</strong> that helps them succeed.
-        </p>
-      </div>
-    </div>
-  </section>
-
-
-
-
-
-  <!-- CONTRIBUTION -->
-  <section class="reveal-section mx-auto max-w-7xl border-t border-[#e5e5e0] px-6 py-16 md:px-12 md:py-24">
-    <div class="grid gap-14 md:grid-cols-[0.95fr_1.05fr] md:gap-24 lg:gap-32">
-      <div class="md:pr-6">
-        <h2 class="font-title text-[40px] leading-[0.92] tracking-[0.02em] md:text-[65px]">
-          HOW I CONTRIBUTE TO
-          <br />
-          <span class="font-hand normal-case text-[1.05em]">
-            digital projects
-          </span>
-        </h2>
-      </div>
-
-      <div class="space-y-10 md:space-y-12">
-  {contributionItems.map((item) => (
-    <details class="group border-b border-[#dfdfd8] pb-8 last:border-b-0">
-      <summary class="list-none cursor-pointer">
-        <div class="grid gap-4 md:grid-cols-[90px_1fr_auto] md:gap-8">
-          <div class={`font-hand text-[32px] leading-none ${item.color} md:text-[38px]`}>
-            {item.number}
-          </div>
-
-          <div>
-            <h3 class="font-title text-[30px] leading-[0.95] tracking-[0.02em] text-[#113857] md:text-[42px]">
-  {item.title}
-</h3>
-
-            <p class="mt-3 max-w-2xl text-sm leading-[1.5] text-[#474747] md:text-base">
-  {item.preview}
-</p>
-          </div>
-
-          <div class="flex items-end justify-end">
-  <span class="text-[34px] leading-none text-[#113857] transition duration-300 group-open:rotate-90">
-    +
-  </span>
-</div>
-        </div>
-      </summary>
-
-      <div class="mt-5 md:grid md:grid-cols-[90px_1fr_auto] md:gap-8">
-  <div></div>
-
-  <div class="accordion-reveal max-w-2xl">
-    <ul class="space-y-2 text-sm leading-7 text-[#1f1f1f] md:text-base md:leading-8">
-      {item.details.map((detail) => (
-        <li>• {detail}</li>
-      ))}
-    </ul>
   </div>
 
-  <div></div>
-</div>
-    </details>
-  ))}
-</div>
-    </div>
-  </section>
-
-
-
-
-
-  <!-- TOOLS -->
-    <!-- TOOLS -->
-  <section class="reveal-section bg-[#f1f1ee]">
-    <div class="mx-auto max-w-7xl px-6 py-16 md:px-12 md:py-24">
-      <div class="grid gap-16 md:grid-cols-[1fr_1fr] md:gap-32 lg:gap-40">
-        <div class="md:pr-4">
-          <h2 class="max-w-[520px] font-title text-[40px] leading-[0.92] tracking-[0.02em] md:text-[65px]">
-  ALWAYS
-  <span class="font-hand normal-case text-[48px] md:text-[75px]">
-  exploring
-</span>
-  NEW TOOLS AND TECHNOLOGIES
-</h2>
-
-          <p class="mt-5 max-w-[460px] text-sm leading-[1] text-[#4a4a4a] md:text-base md:leading-[1.5]">
-            I don’t stick to one medium or way of working. I explore, test and question, keeping creativity and experimentation part of the process.
-          </p>
-
-          <div class="mt-12 space-y-8 md:space-y-10">
-            {tools.map((tool) => (
-              <div>
-                <h3
-  					class="font-title text-[28px] leading-[0.95] tracking-[0.02em] text-[#113857] md:text-[36px]"
-  					set:html={tool.title}
-				/>
-                <p class="mt-2 max-w-xl text-sm leading-[1.5] text-[#4a4a4a] md:text-base md:leading-[1.45]">
-  					{tool.text}
-				</p>
-              </div>
-            ))}
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-5 md:gap-7 self-start place-self-center">
-  <div class="overflow-hidden rounded-[1.9rem] shadow-[0_10px_30px_rgba(0,0,0,0.08)] md:translate-y-2">
-    <img src="/images/tool-1.png" alt="Landscape"
-      class="block h-[240px] w-full object-cover transition duration-500 hover:scale-105 md:h-[420px]"/>
-  </div>
-
-  <div class="overflow-hidden rounded-[1.9rem] shadow-[0_10px_30px_rgba(0,0,0,0.08)] md:translate-y-12">
-    <img src="/images/tool-4.jpg" alt="Landscape"
-      class="block h-[240px] w-full object-cover transition duration-500 hover:scale-105 md:h-[420px]"/>
-  </div>
-
-  <div class="overflow-hidden rounded-[1.9rem] shadow-[0_10px_30px_rgba(0,0,0,0.08)] md:-translate-y-2">
-    <img src="/images/tool-3.png" alt="Portrait"
-      class="block h-[240px] w-full object-cover transition duration-500 hover:scale-105 md:h-[420px]"/>
-  </div>
-
-  <div class="overflow-hidden rounded-[1.9rem] shadow-[0_10px_30px_rgba(0,0,0,0.08)] md:translate-y-8">
-    <img src="/images/tool-2.png" alt="Landscape"
-      class="block h-[240px] w-full object-cover transition duration-500 hover:scale-105 md:h-[420px]"/>
-  </div>
-</div>
-  </section>
-
-
-
-
-  <!-- PROJECTS -->
-  <section class="reveal-section mx-auto max-w-7xl px-6 py-14 md:px-12 md:py-20">
-   <h2 class="font-title text-[40px] leading-[0.92] tracking-[0.02em] md:text-[65px]">
-  SELECTED
-  <span class="font-hand normal-case text-[48px] md:text-[75px] inline-block">
-    projects
-  </span>
-</h2>
-
-    <a
-  href="/projects"
-  class="group mt-6 inline-flex items-center justify-center rounded-full border border-[#113857]/20 bg-white/40 px-7 py-3 text-[1rem] font-medium text-[#113857] backdrop-blur-md shadow-[0_8px_24px_rgba(0,0,0,0.08)] transition duration-300 hover:-translate-y-0.5 hover:bg-white/60 hover:shadow-[0_12px_30px_rgba(0,0,0,0.12)] md:mt-7 md:min-w-[190px] md:px-8 md:py-3.5 md:text-[1.05rem]"
->
-  <span>View all projects</span>
-  <span class="ml-2 transition-transform duration-300 group-hover:translate-x-1">
-    →
-  </span>
-</a>
-
-    <div class="mt-12 grid gap-5 md:grid-cols-12 md:auto-rows-[180px]">
-  
-  
-  <!-- Card grande -->
-  <a
-    href={projects[0].href}
-    class="group relative overflow-hidden rounded-[2rem] shadow-[0_14px_35px_rgba(0,0,0,0.08)] md:col-span-7 md:row-span-2 min-h-[320px] md:min-h-0"
-  >
-    <img
-      src={projects[0].image}
-      alt={projects[0].title}
-      class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-    />
-
-    <div class="absolute inset-0 bg-gradient-to-t from-black/72 via-black/20 to-transparent transition duration-300 group-hover:from-black/80 group-hover:via-black/28"></div>
-
-    <div class="absolute inset-x-0 bottom-0 z-10 p-6 md:p-7">
-      <h3 class="font-title text-[30px] leading-[0.95] tracking-[0.02em] text-white md:text-[40px]">
-        {projects[0].title}
-      </h3>
-
-      <div class="mt-3 flex flex-wrap gap-2">
-        {projects[0].tags.map((tag) => (
-          <span class="rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[11px] font-medium text-white/95 backdrop-blur-sm md:text-[12px]">
-            {tag}
-          </span>
-        ))}
-      </div>
-    </div>
-  </a>
-
-
-
-  <!-- Card verticale -->
-  <a
-    href={projects[1].href}
-    class="group relative overflow-hidden rounded-[2rem] shadow-[0_14px_35px_rgba(0,0,0,0.08)] md:col-span-5 md:row-span-2 min-h-[320px] md:min-h-0"
-  >
-    <img
-      src={projects[1].image}
-      alt={projects[1].title}
-      class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-    />
-
-    <div class="absolute inset-0 bg-gradient-to-t from-black/72 via-black/20 to-transparent transition duration-300 group-hover:from-black/80 group-hover:via-black/28"></div>
-
-    <div class="absolute inset-x-0 bottom-0 z-10 p-6">
-      <h3 class="font-title text-[26px] leading-[0.95] tracking-[0.02em] text-white md:text-[34px]">
-        {projects[1].title}
-      </h3>
-
-      <div class="mt-3 flex flex-wrap gap-2">
-        {projects[1].tags.map((tag) => (
-          <span class="rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[10px] font-medium text-white/95 backdrop-blur-sm md:text-[11px]">
-            {tag}
-          </span>
-        ))}
-      </div>
-    </div>
-  </a>
-
-  <!-- Card orizzontale -->
-  <a
-    href={projects[2].href}
-    class="group relative overflow-hidden rounded-[2rem] shadow-[0_14px_35px_rgba(0,0,0,0.08)] md:col-span-8 md:row-span-1 min-h-[220px] md:min-h-0"
-  >
-    <img
-      src={projects[2].image}
-      alt={projects[2].title}
-      class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-    />
-
-    <div class="absolute inset-0 bg-gradient-to-t from-black/72 via-black/20 to-transparent transition duration-300 group-hover:from-black/80 group-hover:via-black/28"></div>
-
-    <div class="absolute inset-x-0 bottom-0 z-10 p-5 md:p-6">
-      <h3 class="font-title text-[24px] leading-[0.95] tracking-[0.02em] text-white md:text-[32px]">
-        {projects[2].title}
-      </h3>
-
-      <div class="mt-2 flex flex-wrap gap-2">
-        {projects[2].tags.map((tag) => (
-          <span class="rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[10px] font-medium text-white/95 backdrop-blur-sm md:text-[11px]">
-            {tag}
-          </span>
-        ))}
-      </div>
-    </div>
-  </a>
-
-  <!-- Card piccola -->
-  <a
-    href={projects[3].href}
-    class="group relative overflow-hidden rounded-[2rem] shadow-[0_14px_35px_rgba(0,0,0,0.08)] md:col-span-4 md:row-span-1 min-h-[220px] md:min-h-0"
-  >
-    <img
-      src={projects[3].image}
-      alt={projects[3].title}
-      class="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105"
-    />
-
-    <div class="absolute inset-0 bg-gradient-to-t from-black/72 via-black/20 to-transparent transition duration-300 group-hover:from-black/80 group-hover:via-black/28"></div>
-
-    <div class="absolute inset-x-0 bottom-0 z-10 p-5 md:p-6">
-      <h3 class="font-title text-[24px] leading-[0.95] tracking-[0.02em] text-white md:text-[30px]">
-        {projects[3].title}
-      </h3>
-
-      <div class="mt-2 flex flex-wrap gap-2">
-        {projects[3].tags.map((tag) => (
-          <span class="rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[10px] font-medium text-white/95 backdrop-blur-sm md:text-[11px]">
-            {tag}
-          </span>
-        ))}
-      </div>
-    </div>
-  </a>
-</div>
-  </section>
-
-
-
-
-
-
-
-
-  <!-- FINAL BAND -->
-  
-
-  <Footer/>
+  <div class="view-cursor" aria-hidden="true">View</div>
 </Layout>
 
-<script>
-  const revealSections = document.querySelectorAll(".reveal-section");
+<style>
+  /* =========================================================
+     Base (mobile + no-JS): a normal vertical list of projects
+     ========================================================= */
+  .intro {
+    padding: 28px var(--gutter) 36px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .br-desktop {
+    display: none;
+  }
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("is-visible");
-        }
-      });
-    },
-    {
-      threshold: 0.15,
+  .orbit {
+    display: flex;
+    flex-direction: column;
+    gap: 56px;
+    padding: 0 var(--gutter) 72px;
+  }
+  .orbit-card {
+    display: block;
+  }
+  .orbit-card.is-copy {
+    display: none;
+  }
+  .orbit-card-inner {
+    display: block;
+    aspect-ratio: var(--ratio);
+    overflow: hidden;
+    border-radius: 14px;
+    background: #f1f1f1;
+    /* a small resting tilt keeps the editorial feel on mobile too */
+    rotate: calc(var(--tilt) * 0.6);
+    transition: rotate 500ms var(--ease-out);
+  }
+  .orbit-card:active .orbit-card-inner {
+    rotate: calc(var(--tilt) * -0.6);
+  }
+  .orbit-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .caption {
+    display: grid;
+    grid-template-columns: 32px 1fr;
+    column-gap: 8px;
+    margin-top: 14px;
+  }
+  .caption-num {
+    grid-row: span 2;
+    font-size: 13px;
+    color: var(--muted);
+    padding-top: 2px;
+  }
+  .caption-title {
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  .caption-cat {
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .label,
+  .orbit-anchor,
+  .view-cursor {
+    display: none;
+  }
+
+  .orbit-card:focus-visible {
+    outline: none;
+  }
+  .orbit-card:focus-visible .orbit-card-inner {
+    outline: 2px solid var(--ink);
+    outline-offset: 6px;
+  }
+
+
+  /* =========================================================
+     Mobile with JS: projects turn on a wheel at the bottom
+     ========================================================= */
+  .wheel {
+    display: none;
+  }
+  @media (max-width: 899px) {
+    /* exactly one screen: header + home fill the phone, nothing to scroll */
+    :global(.js) .home {
+      height: calc(100svh - var(--header-h));
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
     }
-  );
+    /* the list stays for screen readers, the wheel is what you see */
+    :global(.js) .orbit {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      padding: 0;
+    }
+    :global(.js) .wheel {
+      --R: max(150vw, 520px);
+      --card: min(49vw, 240px);
+      --arc: 56%; /* height of the arc top above the bottom of the screen */
+      display: block;
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      touch-action: pan-y;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .wheel-caption {
+      position: absolute;
+      left: calc(50% - var(--card) / 2);
+      bottom: calc(var(--arc) + 14px);
+      margin: 0;
+      display: grid;
+      gap: 6px;
+      transition: opacity 250ms var(--ease-out);
+    }
+    .wheel-caption.is-changing {
+      opacity: 0;
+    }
+    .wheel-title {
+      font-size: 19px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+    .wheel-cat {
+      font-size: 16px;
+      line-height: 1.25;
+      white-space: pre-line;
+    }
+    .wheel-ring {
+      position: absolute;
+      left: 50%;
+      top: calc(100% - var(--arc) + var(--R));
+      width: 0;
+      height: 0;
+      transform: rotate(var(--rot, 0deg));
+      will-change: transform;
+    }
+    .wheel-item {
+      position: absolute;
+      left: 0;
+      top: 0;
+      display: block;
+      width: var(--card);
+      aspect-ratio: 4 / 3;
+      border-radius: 14px;
+      overflow: hidden;
+      background: #f1f1f1;
+      transform-origin: 0 0;
+      transform: rotate(calc(var(--k) * var(--step))) translate(-50%, calc(-1 * var(--R)));
+      -webkit-tap-highlight-color: transparent;
+    }
+    .wheel-item :global(img) {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+  }
 
-  revealSections.forEach((section) => {
-    observer.observe(section);
-  });
+  /* =========================================================
+     Desktop with JS: fixed stage, rotating orbit
+     ========================================================= */
+  @media (min-width: 900px) {
+    .br-desktop {
+      display: inline;
+    }
+    .intro {
+      padding: 0;
+    }
+
+    :global(.js) .home {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: 43.6fr 33.4fr 23fr;
+      padding: 0 var(--gutter);
+      overscroll-behavior: none;
+    }
+
+    :global(.js) .intro {
+      position: relative;
+      z-index: 3;
+      grid-column: 1;
+      align-self: center;
+      padding-left: 2px;
+      max-width: 470px;
+      gap: 22px;
+      pointer-events: none;
+    }
+    .intro-lead {
+      max-width: 460px;
+    }
+
+    :global(.js) .orbit-anchor {
+      display: block;
+      grid-column: 2;
+    }
+
+    :global(.js) .orbit {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      padding: 0;
+    }
+    :global(.js) .orbit-card,
+    :global(.js) .orbit-card.is-copy {
+      display: block;
+      position: absolute;
+      left: 0;
+      top: 0;
+      will-change: transform, opacity;
+      /* the orbit handles entrance, not the scroll reveal */
+      opacity: 1;
+      translate: none;
+    }
+    :global(.js) .orbit-card[data-reveal] {
+      transform: none;
+      transition: none;
+    }
+    :global(.js) .caption {
+      display: none;
+    }
+    :global(.js) .orbit-card-inner {
+      rotate: var(--tilt);
+      transition:
+        rotate 500ms var(--ease-out),
+        scale 500ms var(--ease-out);
+    }
+    :global(.js) .orbit-card.is-hover .orbit-card-inner,
+    :global(.js) .orbit-card:focus-visible .orbit-card-inner {
+      rotate: calc(var(--tilt) * -1.6);
+      scale: 1.03;
+    }
+    :global(.js) .orbit.has-cursor .orbit-card {
+      cursor: none;
+    }
+    :global(.js) .orbit.is-dragging .orbit-card {
+      cursor: grabbing;
+    }
+
+    :global(.js) .label {
+      position: relative;
+      z-index: 3;
+      grid-column: 3;
+      align-self: center;
+      justify-self: end;
+      margin-right: calc(var(--gutter) * -1);
+      display: flex;
+      flex-direction: column;
+      width: 202px;
+      pointer-events: none;
+    }
+
+
+    :global(.js) .view-cursor {
+      display: block;
+      position: fixed;
+      left: 0;
+      top: 0;
+      z-index: 60;
+      pointer-events: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--ink);
+      color: var(--bg);
+      font-size: 13px;
+      opacity: 0;
+      scale: 0.6;
+      transition: opacity 200ms ease, scale 200ms var(--ease-out);
+    }
+  }
+
+  .label-rule {
+    display: block;
+    height: 1px;
+    background: var(--ink);
+    transform-origin: left;
+    margin-bottom: 8px;
+  }
+  .label-title {
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .label-cat {
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .label-title,
+  .label-cat {
+    transition: opacity 180ms ease, translate 180ms ease;
+  }
+  .label.is-swapping .label-title,
+  .label.is-swapping .label-cat {
+    opacity: 0;
+    translate: 0 4px;
+  }
+  .label.is-swapping .label-rule {
+    animation: draw 420ms var(--ease-out);
+  }
+  @keyframes draw {
+    from { transform: scaleX(0); }
+    to { transform: scaleX(1); }
+  }
+  .view-cursor.is-on {
+    opacity: 1;
+    scale: 1;
+  }
+</style>
+
+<script>
+  // ---------- Mobile wheel ----------
+  // Turns slowly on its own; a horizontal swipe spins it faster, then it
+  // eases back to its normal speed. A tap opens the project.
+  {
+    const wheelEl = document.querySelector<HTMLElement>(".wheel");
+    const ring = wheelEl?.querySelector<HTMLElement>(".wheel-ring");
+    const items = wheelEl ? [...wheelEl.querySelectorAll<HTMLAnchorElement>(".wheel-item")] : [];
+    const mobileMQ = window.matchMedia("(max-width: 899px)");
+    const reducedW = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (wheelEl && ring && items.length) {
+      const step = 360 / items.length;
+      const BASE = reducedW ? 0 : -6; // degrees per second
+      let rot = 0;
+      let vel = BASE;
+      let dragging = false;
+      let moved = 0;
+      let lastX = 0;
+      let lastT = 0;
+      let front = -1;
+      let raf = 0;
+      let prev = performance.now();
+
+      // same radius as the CSS: max(150vw, 520px); a swipe follows the finger along the arc
+      const degPerPx = () => 180 / (Math.PI * Math.max(window.innerWidth * 1.5, 520));
+
+      const caption = wheelEl.querySelector<HTMLElement>(".wheel-caption")!;
+      const capTitle = caption.querySelector<HTMLElement>(".wheel-title")!;
+      const capCat = caption.querySelector<HTMLElement>(".wheel-cat")!;
+      let capTimer = 0;
+      const setCaption = (item: HTMLElement) => {
+        const title = item.dataset.title ?? "";
+        if (capTitle.textContent === title) return;
+        caption.classList.add("is-changing");
+        clearTimeout(capTimer);
+        capTimer = window.setTimeout(() => {
+          capTitle.textContent = title;
+          // "UX/UI Design, Go-To-Market Strategy" on two lines
+          capCat.textContent = (item.dataset.category ?? "").split(/,\s*/).join("\n");
+          caption.classList.remove("is-changing");
+        }, 220);
+      };
+
+      const paint = () => {
+        ring.style.setProperty("--rot", `${rot}deg`);
+        // the item closest to the top of the wheel
+        const i = ((Math.round(-rot / step) % items.length) + items.length) % items.length;
+        if (i !== front) {
+          front = i;
+          setCaption(items[i]);
+        }
+      };
+
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - prev) / 1000);
+        prev = now;
+        if (!dragging) {
+          rot += vel * dt;
+          vel += (BASE - vel) * Math.min(1, dt * 1.6); // ease back to normal speed
+        }
+        paint();
+        raf = requestAnimationFrame(tick);
+      };
+
+      const start = () => {
+        if (raf || !mobileMQ.matches) return;
+        prev = performance.now();
+        raf = requestAnimationFrame(tick);
+      };
+      const stop = () => {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      };
+
+      wheelEl.addEventListener("pointerdown", (e) => {
+        dragging = true;
+        moved = 0;
+        lastX = e.clientX;
+        lastT = performance.now();
+      });
+      window.addEventListener("pointermove", (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - lastX;
+        const now = performance.now();
+        const d = dx * degPerPx();
+        rot += d;
+        moved += Math.abs(dx);
+        const dt = Math.max(1, now - lastT) / 1000;
+        vel = Math.max(-240, Math.min(240, d / dt));
+        lastX = e.clientX;
+        lastT = now;
+      });
+      const release = () => {
+        if (!dragging) return;
+        dragging = false;
+        if (performance.now() - lastT > 80) vel = BASE; // finger held still
+      };
+      window.addEventListener("pointerup", release);
+      window.addEventListener("pointercancel", release);
+      // a swipe is not a tap
+      items.forEach((a) =>
+        a.addEventListener("click", (e) => {
+          if (moved > 8) e.preventDefault();
+        }),
+      );
+
+      paint();
+      start();
+      mobileMQ.addEventListener("change", () => (mobileMQ.matches ? start() : stop()));
+      document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
+    }
+  }
+
+  const home = document.querySelector<HTMLElement>(".home");
+  const orbit = document.querySelector<HTMLElement>(".orbit");
+  const anchor = document.querySelector<HTMLElement>(".orbit-anchor");
+  const label = document.querySelector<HTMLElement>(".label");
+  const titleEl = label?.querySelector<HTMLElement>(".label-title");
+  const catEl = label?.querySelector<HTMLElement>(".label-cat");
+  const cursor = document.querySelector<HTMLElement>(".view-cursor");
+  const cards = Array.from(document.querySelectorAll<HTMLAnchorElement>(".orbit-card"));
+
+  if (home && orbit && anchor && cards.length) {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const desktopMQ = window.matchMedia("(min-width: 900px)");
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+
+    const TAU = Math.PI * 2;
+    const BASE_SPEED = reduced ? 0 : 34; // px per second at the front of the orbit
+    const MAX_SPEED = 4200;
+    const DECAY = 0.55; // seconds to settle back to the base speed
+
+    let active = false; // the orbit only runs on desktop
+    let R = 1000;
+    let cx = 0;
+    let cy = 0;
+    let cardW = 360;
+    const heights: number[] = [];
+    const angles: number[] = [];
+
+    const ratioOf = (el: HTMLElement) => {
+      const v = getComputedStyle(el).getPropertyValue("--ratio").trim();
+      const [a, b] = v.split("/").map((n) => parseFloat(n));
+      return a && b ? a / b : 4 / 3;
+    };
+    const ratios = cards.map(ratioOf);
+
+    const layout = () => {
+      const a = anchor.getBoundingClientRect();
+      cardW = Math.max(260, Math.min(440, a.width * 0.8));
+      const frontX = a.left + a.width / 2;
+      const frontY = window.innerHeight / 2;
+      const gap = Math.max(56, cardW * 0.18);
+      let arc = 0;
+      cards.forEach((c, i) => {
+        const h = cardW / ratios[i];
+        heights[i] = h;
+        c.style.width = `${cardW}px`;
+        angles[i] = arc + h / 2;
+        arc += h + gap;
+      });
+      R = arc / TAU;
+      for (let i = 0; i < angles.length; i++) angles[i] /= R;
+      cx = frontX - R;
+      cy = frontY;
+    };
+
+    const clear = () => {
+      cards.forEach((c) => {
+        c.style.removeProperty("transform");
+        c.style.removeProperty("opacity");
+        c.style.removeProperty("z-index");
+        c.style.removeProperty("visibility");
+        c.style.removeProperty("width");
+      });
+    };
+
+    let rot = 0;
+    let speed = BASE_SPEED;
+    let hovering = false;
+    let dragging = false;
+    let seekTo: number | null = null;
+
+    const wrap = (a: number) => {
+      a = a % TAU;
+      if (a > Math.PI) a -= TAU;
+      if (a < -Math.PI) a += TAU;
+      return a;
+    };
+
+    let currentIdx = -1;
+    let swapTimer: number | undefined;
+    const setActive = (el: HTMLElement) => {
+      const idx = Number(el.dataset.index);
+      if (!label || !titleEl || !catEl || idx === currentIdx) return;
+      const firstRun = currentIdx === -1;
+      currentIdx = idx;
+      if (firstRun) {
+        titleEl.textContent = el.dataset.title ?? "";
+        catEl.textContent = el.dataset.category ?? "";
+        return;
+      }
+      label.classList.add("is-swapping");
+      window.clearTimeout(swapTimer);
+      swapTimer = window.setTimeout(() => {
+        titleEl.textContent = el.dataset.title ?? "";
+        catEl.textContent = el.dataset.category ?? "";
+        label.classList.remove("is-swapping");
+      }, 180);
+    };
+
+    const render = () => {
+      let best = 0;
+      let bestAbs = Infinity;
+      for (let i = 0; i < cards.length; i++) {
+        const phi = wrap(angles[i] - rot);
+        const c = Math.cos(phi);
+        const x = cx + R * c;
+        const y = cy + R * Math.sin(phi);
+        const scale = 1 - 0.45 * (1 - c);
+        const opacity = c > 0.55 ? 1 : c < 0.25 ? 0 : (c - 0.25) / 0.3;
+        const el = cards[i];
+        el.style.transform = `translate3d(${x - cardW / 2}px, ${y - heights[i] / 2}px, 0) rotate(${phi * 0.6}rad) scale(${scale})`;
+        el.style.opacity = String(opacity);
+        el.style.zIndex = String(Math.round(c * 100));
+        el.style.visibility = opacity === 0 ? "hidden" : "visible";
+        const abs = Math.abs(phi);
+        if (abs < bestAbs) {
+          bestAbs = abs;
+          best = i;
+        }
+      }
+      setActive(cards[best]);
+    };
+
+    let last = performance.now();
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      if (active) {
+        if (seekTo !== null) {
+          const diff = wrap(seekTo - rot);
+          rot += diff * (1 - Math.exp(-dt / 0.12));
+          if (Math.abs(diff) < 0.0005) seekTo = null;
+          speed = 0;
+        } else if (!dragging) {
+          const target = hovering ? 0 : BASE_SPEED;
+          speed += (target - speed) * (1 - Math.exp(-dt / (hovering ? 0.25 : DECAY)));
+          rot += (speed / R) * dt;
+        }
+        render();
+      }
+      requestAnimationFrame(tick);
+    };
+
+    const push = (px: number) => {
+      if (!active) return;
+      seekTo = null;
+      if (reduced) {
+        rot += px / R;
+        return;
+      }
+      speed = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, speed + px * 5));
+    };
+    window.addEventListener(
+      "wheel",
+      (e) => push(e.deltaMode === 1 ? e.deltaY * 32 : e.deltaY),
+      { passive: true },
+    );
+    window.addEventListener("keydown", (e) => {
+      if (!active) return;
+      if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") push(e.key === "ArrowDown" ? 90 : 260);
+      if (e.key === "ArrowUp" || e.key === "PageUp") push(e.key === "ArrowUp" ? -90 : -260);
+    });
+
+    // Mouse / pen drag on desktop
+    let startY = 0;
+    let lastY = 0;
+    let lastT = 0;
+    let moved = 0;
+    let dragVel = 0;
+    home.addEventListener("pointerdown", (e) => {
+      if (!active || (e.pointerType === "mouse" && e.button !== 0)) return;
+      dragging = true;
+      seekTo = null;
+      startY = lastY = e.clientY;
+      lastT = performance.now();
+      moved = 0;
+      dragVel = 0;
+    });
+    window.addEventListener("pointermove", (e) => {
+      if (!dragging) return;
+      const now = performance.now();
+      const dy = e.clientY - lastY;
+      moved = Math.max(moved, Math.abs(e.clientY - startY));
+      if (moved > 6) orbit.classList.add("is-dragging");
+      rot -= dy / R;
+      dragVel = 0.8 * (-dy / Math.max(1, now - lastT)) * 1000 + 0.2 * dragVel;
+      lastY = e.clientY;
+      lastT = now;
+    });
+    const endDrag = () => {
+      if (!dragging) return;
+      dragging = false;
+      orbit.classList.remove("is-dragging");
+      if (moved > 6) speed = Math.max(-MAX_SPEED, Math.min(MAX_SPEED, dragVel));
+    };
+    window.addEventListener("pointerup", endDrag);
+    window.addEventListener("pointercancel", endDrag);
+    cards.forEach((c) =>
+      c.addEventListener("click", (e) => {
+        if (active && moved > 6) e.preventDefault();
+      }),
+    );
+
+    cards.forEach((c) => {
+      c.addEventListener("pointerenter", (e) => {
+        if (!active || e.pointerType !== "mouse") return;
+        hovering = true;
+        c.classList.add("is-hover");
+        cursor?.classList.add("is-on");
+      });
+      c.addEventListener("pointerleave", () => {
+        hovering = false;
+        c.classList.remove("is-hover");
+        cursor?.classList.remove("is-on");
+      });
+      c.addEventListener("focus", () => {
+        if (active) seekTo = angles[cards.indexOf(c)];
+      });
+    });
+
+    if (cursor && finePointer.matches) {
+      orbit.classList.add("has-cursor");
+      let x = 0;
+      let y = 0;
+      let raf = 0;
+      window.addEventListener(
+        "pointermove",
+        (e) => {
+          x = e.clientX;
+          y = e.clientY;
+          if (!raf)
+            raf = requestAnimationFrame(() => {
+              cursor.style.transform = `translate(${x + 14}px, ${y + 14}px)`;
+              raf = 0;
+            });
+        },
+        { passive: true },
+      );
+    }
+
+    const setMode = () => {
+      active = desktopMQ.matches;
+      if (active) {
+        layout();
+        render();
+      } else {
+        clear();
+      }
+    };
+    setMode();
+    desktopMQ.addEventListener("change", setMode);
+    window.addEventListener("resize", () => {
+      if (active) {
+        layout();
+        render();
+      }
+    });
+    requestAnimationFrame((t) => {
+      last = t;
+      requestAnimationFrame(tick);
+    });
+  }
 </script>
