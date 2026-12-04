@@ -224,9 +224,27 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
     display: none;
   }
   @media (max-width: 899px) {
-    /* exactly one screen: header + home fill the phone, nothing to scroll */
+    /* exactly one screen on every phone: the page itself can't scroll or bounce */
+    :global(html.js:has(.home)),
+    :global(html.js:has(.home) body) {
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    :global(html.js:has(.home) body) {
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+    }
+    :global(html.js:has(.home) main) {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+    }
     :global(.js) .home {
-      height: calc(100svh - var(--header-h));
+      flex: 1;
+      min-height: 0;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -254,11 +272,11 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
     .wheel-ring,
     .wheel-caption {
       /* the front card: as large as the screen allows */
-      --card: min(68vw, 340px, (100cqh - 130px) * 4 / 3);
-      --R: calc(var(--card) * 2.7);
-      /* caption + card as one block, sitting a little above the middle */
+      --card: min(80vw, 400px, (100cqh - 120px) * 4 / 3);
+      --R: calc(var(--card) * 2.6);
+      /* caption + card as one block, close to the bottom of the screen */
       --block: calc(var(--card) * 0.75 + 92px);
-      --top: calc((100cqh - var(--block)) * 0.2);
+      --top: calc((100cqh - var(--block)) * 0.8);
     }
     .wheel-caption {
       position: absolute;
@@ -479,21 +497,21 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
 
     if (wheelEl && ring && items.length) {
       const step = 360 / items.length;
-      const PAUSE = 2800; // ms each card stays at the front
       let rot = 0;
-      let target = 0;
-      let vel = 0;
       let dragging = false;
       let moved = 0;
       let lastX = 0;
       let lastT = 0;
-      let dragVel = 0;
       let front = -1;
       let raf = 0;
       let prev = performance.now();
-      let nextStep = performance.now() + PAUSE;
-      // same radius as the CSS (2.7 × card width); a swipe follows the finger along the arc
-      const degPerPx = () => 180 / (Math.PI * Math.max(items[0].offsetWidth * 2.7, 300));
+
+      // same radius as the CSS (2.6 × card width); a swipe follows the finger along the arc
+      const degPerPx = () => 180 / (Math.PI * Math.max(items[0].offsetWidth * 2.6, 300));
+      // same slow speed as the desktop orbit: 34px per second at the front
+      let BASE = reducedW ? 0 : -34 * degPerPx();
+      let vel = BASE;
+      window.addEventListener("resize", () => (BASE = reducedW ? 0 : -34 * degPerPx()));
 
       const caption = wheelEl.querySelector<HTMLElement>(".wheel-caption")!;
       const capTitle = caption.querySelector<HTMLElement>(".wheel-title")!;
@@ -526,16 +544,8 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
         const dt = Math.min(0.05, (now - prev) / 1000);
         prev = now;
         if (!dragging) {
-          // turn by one card every few seconds
-          if (!reducedW && now > nextStep) {
-            target -= step;
-            nextStep = now + PAUSE;
-          }
-          // spring towards the target: quick, no wobble
-          const k = 60;
-          const c = 2 * Math.sqrt(k);
-          vel += ((target - rot) * k - vel * c) * dt;
           rot += vel * dt;
+          vel += (BASE - vel) * Math.min(1, dt * 1.4); // after a swipe, ease back to the slow speed
         }
         paint();
         raf = requestAnimationFrame(tick);
@@ -554,7 +564,6 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
       wheelEl.addEventListener("pointerdown", (e) => {
         dragging = true;
         moved = 0;
-        dragVel = 0;
         lastX = e.clientX;
         lastT = performance.now();
       });
@@ -566,18 +575,14 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
         rot += d;
         moved += Math.abs(dx);
         const dt = Math.max(1, now - lastT) / 1000;
-        dragVel = Math.max(-400, Math.min(400, d / dt));
+        vel = Math.max(-300, Math.min(300, d / dt));
         lastX = e.clientX;
         lastT = now;
       });
       const release = () => {
         if (!dragging) return;
         dragging = false;
-        if (performance.now() - lastT > 80) dragVel = 0; // finger held still
-        // a faster swipe spins further, then it settles on the nearest card
-        target = Math.round((rot + dragVel * 0.45) / step) * step;
-        vel = dragVel;
-        nextStep = performance.now() + PAUSE + 800;
+        if (performance.now() - lastT > 80) vel = BASE; // finger held still
       };
       window.addEventListener("pointerup", release);
       window.addEventListener("pointercancel", release);
