@@ -38,7 +38,7 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
 
 <Layout
   title="Asia Castano · Marketing & Communications Specialist"
-  description="Marketing and communications specialist based in Switzerland, combining communication with UX/UI design and web development."
+  description="Marketing and communications specialist based in Switzerland with skills in UX/UI design and web development."
   overlayHeader
   footer={false}
 >
@@ -241,6 +241,20 @@ const wheelStep = 360 / Math.max(wheel.length, 1);
       min-height: 0;
       display: flex;
       flex-direction: column;
+    }
+    /* big title; on short screens it scales down with the height, so the wheel keeps its size */
+    :global(.js) .intro {
+      padding: clamp(14px, 3svh, 28px) var(--gutter) 0;
+      gap: clamp(10px, 1.8svh, 16px);
+      flex: none;
+    }
+    :global(.js) .intro .t-display {
+      font-size: clamp(24px, min(9.4vw, 5.4svh), 40px);
+      line-height: 1.08;
+      letter-spacing: -0.015em;
+    }
+    :global(.js) .intro-lead {
+      font-size: clamp(14px, 2.4svh, 16px);
     }
     :global(.js) .home {
       flex: 1;
